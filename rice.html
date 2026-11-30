@@ -8,51 +8,50 @@
 :root{--bg:#f1f5f2;--card:#ffffff;--card2:#f6f9f7;--input:#ffffff;--ink:#16221a;--muted:#5f6d64;--line:#d3ddd6;--acc:#0b8f6a;--accsoft:#dff3ea;--chip:#e3f4ec;--chipline:#0b8f6a;--btn:#0d9488;--btnink:#fff;--red:#b91c1c;--warn:#b45309}
 :root[data-theme="dark"]{--bg:#0e1511;--card:#18211c;--card2:#111814;--input:#0a0f0c;--ink:#eaf1ec;--muted:#93a198;--line:#2b372f;--acc:#10ffc8;--accsoft:#12281f;--chip:#0d4a3a;--chipline:#10c9a0;--btn:#0d9488;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24}
 *{box-sizing:border-box}
-html{font-size:18px}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Khmer","Khmer OS Battambang",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:12px 12px 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.top h1{font-size:1.35rem;margin:0}
+.top h1{font-size:18px;margin:0}
 .top .r{display:flex;gap:6px;align-items:center}
-.pill{font-size:.85rem;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
 .pill.on{color:var(--acc);border-color:var(--acc)}
 .pill.off{color:var(--warn);border-color:var(--warn)}
-.ibtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:1.2rem;cursor:pointer}
+.ibtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .sec{display:flex;justify-content:space-between;align-items:center;gap:8px;border-left:4px solid var(--acc);padding-left:10px;margin:0 0 12px}
-.sec h2{margin:0;font-size:1.2rem;letter-spacing:.3px;color:var(--acc)}
-label{display:block;font-weight:700;font-size:1.05rem;margin:0 0 6px}
-input,select{font:inherit;font-size:1.15rem;color:var(--ink);background:var(--input);border:1px solid var(--line);border-radius:10px;padding:14px 16px;width:100%;font-weight:600;min-width:0}
+.sec h2{margin:0;font-size:16px;letter-spacing:.3px;color:var(--acc)}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input,select{font:inherit;color:var(--ink);background:var(--input);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%;font-weight:600;min-width:0}
 input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
 .row{display:flex;gap:10px;align-items:stretch}
-.btn{font:inherit;font-size:1.05rem;font-weight:700;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;color:var(--btnink);background:var(--btn);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;color:var(--btnink);background:var(--btn);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .btn.red{background:var(--red)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:default}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.box small{display:block;color:var(--muted);font-size:.9rem;margin-bottom:2px}
-.box b{font-size:1.15rem;color:var(--acc);word-break:break-word}
-.hint{font-size:.95rem;margin-top:8px;color:var(--muted)}
+.box small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.box b{font-size:15px;color:var(--acc);word-break:break-word}
+.hint{font-size:13px;margin-top:8px;color:var(--muted)}
 .hint.bad{color:var(--warn)}
 .list{min-height:90px;border:1px dashed var(--chipline);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;background:var(--card2);margin-top:6px}
-.empty{color:var(--muted);font-size:1rem;align-self:center}
-.chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--chipline);border-radius:99px;padding:10px 16px;font-weight:700;font-size:1.2rem}
+.empty{color:var(--muted);font-size:14px;align-self:center}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--chipline);border-radius:99px;padding:8px 14px;font-weight:700}
 .chip .n{color:var(--acc)}
 .chip .w{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
-.chip button{border:0;background:none;color:#ff8a8a;font-size:1.2rem;cursor:pointer;padding:0 0 0 2px;line-height:1}
-.chip input{width:110px;font-size:1.1rem;padding:4px 8px;border-radius:8px}
+.chip button{border:0;background:none;color:#ff8a8a;font-size:16px;cursor:pointer;padding:0 0 0 2px;line-height:1}
+.chip input{width:90px;padding:4px 8px;border-radius:8px}
 .tot{border-left:4px solid var(--acc);padding-left:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tot .box b{font-size:1.6rem}
+.tot .box b{font-size:20px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.pend{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:1.05rem}
+.pend{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .pend:first-child{border-top:0}
 .pend span small{color:var(--muted);display:block}
-details summary{cursor:pointer;font-weight:700;font-size:1.1rem}
-.msg{font-size:1rem;margin-top:8px;min-height:18px}
+details summary{cursor:pointer;font-weight:700}
+.msg{font-size:13px;margin-top:8px;min-height:18px}
 select{appearance:auto;cursor:pointer}
 .cat{margin-top:12px}
-@media(max-width:520px){.names,.tot,.actions{grid-template-columns:1fr}}
+@media(max-width:520px){.names,.tot,.actions{grid-template-columns:1fr}#pcard .names{grid-template-columns:1fr 1fr 1fr!important}#pcard .box{padding:8px}}
 </style>
 </head>
 <body>
@@ -96,7 +95,7 @@ select{appearance:auto;cursor:pointer}
     <label for="wt">Enter weight in kg:</label>
     <div class="row">
       <input id="wt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="85">
-      <button class="btn" id="add" type="button" style="min-width:120px">+ Add Sack</button>
+      <button class="btn" id="add" type="button" style="min-width:110px">+ Add Sack</button>
     </div>
     <label style="margin-top:14px">បញ្ជីបេស្រូវដែលបានបញ្ចូល៖ <small style="font-weight:400;color:var(--muted)">(ចុចលើលេខ kg ដើម្បីកែ)</small></label>
     <div class="list" id="list"></div>
@@ -116,9 +115,23 @@ select{appearance:auto;cursor:pointer}
   </div>
 
   <!-- Pending -->
-  <div class="card" id="pcard" hidden>
-    <div class="sec"><h2>📦 PENDING (មិនទាន់ Sync)</h2></div>
+  <div class="card" id="pcard">
+    <div class="sec"><h2>📦 STORAGE SUMMARY</h2></div>
+    <div class="names" style="margin:0 0 10px">
+      <div><label for="fdate">តាមថ្ងៃ (Date)</label><select id="fdate"></select></div>
+      <div><label for="fcat">តាមពូជ (Paddy)</label><select id="fcat"></select></div>
+    </div>
+    <div class="names" style="grid-template-columns:1fr 1fr 1fr;margin:0 0 6px">
+      <div class="box"><small>Total Sack</small><b id="sn">0</b></div>
+      <div class="box"><small>Total Weight</small><b id="sw">0.00 kg</b></div>
+      <div class="box"><small>ចំនួនកសិករ</small><b id="sf">0</b></div>
+    </div>
+    <div class="hint" id="sstat"></div>
     <div id="plist"></div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn ghost" id="clrsync" type="button">🧹 លុបដែល Sync រួច</button>
+      <button class="btn red" id="clrall" type="button">🗑 Clear Summary</button>
+    </div>
   </div>
 
   <div class="card">
@@ -257,51 +270,88 @@ select{appearance:auto;cursor:pointer}
     draft = { code: '', cat: '', sacks: [] }; ed = -1; $('code').value = ''; $('cat').value = ''; lookup(); render(); renderPending();
     msg('✓ បាន Save ក្នុងឧបករណ៍ហើយ (' + c + ')');
     $('code').focus();
-    if (navigator.onLine && getUrl()) sync(true);
   };
 
-  // ---------- pending list ----------
-  function renderPending() {
-    $('pcard').hidden = !pending.length;
-    $('pc').textContent = pending.length ? '(' + pending.length + ')' : '';
-    $('plist').innerHTML = pending.map(function (p, i) {
+  // ---------- storage (all records kept on this device) ----------
+  function unsynced() { return pending.filter(function (p) { return !p.synced; }); }
+  var CATS = ['Certified Seed', 'Foundation Seed - Phka Rumduol', 'Foundation Seed - Red Jasmine', 'Phka Rumduol', 'Red Jasmine', 'White Rice'];
+  var fDate = '', fCat = '';
+  function fillFilters() {
+    var dates = {};
+    pending.forEach(function (p) { dates[p.date] = 1; });
+    var dl = Object.keys(dates).sort().reverse();
+    if (fDate && !dates[fDate]) fDate = '';
+    if (fCat && CATS.indexOf(fCat) < 0) fCat = '';
+    $('fdate').innerHTML = '<option value="">ទាំងអស់ (All days)</option>' + dl.map(function (d) { return '<option' + (d === fDate ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('');
+    $('fcat').innerHTML = '<option value="">ទាំងអស់ (All)</option>' + CATS.map(function (c) { return '<option' + (c === fCat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+  }
+  $('fdate').onchange = function () { fDate = this.value; renderPending(false); };
+  $('fcat').onchange = function () { fCat = this.value; renderPending(false); };
+  function renderPending(refill) {
+    if (refill !== false) fillFilters();
+    var un = unsynced().length, sacks = 0, kg = 0, codes = {}, shown = 0;
+    var view = pending.filter(function (p) { return (!fDate || p.date === fDate) && (!fCat || p.cat === fCat); });
+    view.forEach(function (p) { sacks += p.n; kg += p.total; codes[p.code] = 1; shown++; });
+    $('sn').textContent = sacks;
+    $('sw').textContent = kg.toFixed(2) + ' kg';
+    $('sf').textContent = Object.keys(codes).length;
+    var vu = view.filter(function (p) { return !p.synced; }).length;
+    $('sstat').textContent = pending.length ? ('កំណត់ត្រា ' + shown + '/' + pending.length + ' · មិនទាន់ Sync ' + vu + ' · Sync រួច ' + (shown - vu)) : 'មិនទាន់មានទិន្នន័យក្នុងឧបករណ៍';
+    $('pc').textContent = un ? '(' + un + ')' : '';
+    $('clrsync').disabled = !(pending.length - un);
+    $('clrall').disabled = !pending.length;
+    $('plist').innerHTML = view.slice().reverse().map(function (p) {
+      var i = pending.indexOf(p);
       return '<div class="pend"><span><b>' + esc(p.code) + '</b> · ' + esc(p.h) + (p.w && p.w !== 'N/A' ? ' / ' + esc(p.w) : '') +
-        '<small>' + esc(p.cat) + ' · ' + p.n + ' បេ · ' + p.total.toFixed(2) + ' kg · ' + esc(p.date) + '</small></span>' +
+        '<small>' + esc(p.cat) + ' · ' + p.n + ' បេ · ' + p.total.toFixed(2) + ' kg · ' + esc(p.date) + ' · ' + (p.synced ? '✅ Sync រួច' : '⏳ មិនទាន់ Sync') + '</small></span>' +
         '<button class="btn ghost" data-pdel="' + i + '" style="padding:6px 10px">🗑</button></div>';
     }).join('');
   }
   $('plist').addEventListener('click', function (e) {
     var b = e.target.closest('[data-pdel]'); if (!b) return;
-    if (confirm('លុបកំណត់ត្រានេះ (មិនទាន់ Sync)?')) { pending.splice(+b.dataset.pdel, 1); jset(K.pend, pending); renderPending(); }
+    var p = pending[+b.dataset.pdel];
+    if (confirm(p.synced ? 'លុបចេញពីឧបករណ៍ប៉ុណ្ណោះ (ទិន្នន័យក្នុង Google Sheet នៅដដែល)?' : 'លុបកំណត់ត្រានេះ (មិនទាន់ Sync)?')) { pending.splice(+b.dataset.pdel, 1); jset(K.pend, pending); renderPending(); }
   });
+  $('clrall').onclick = function () {
+    var un = unsynced().length;
+    var t = 'Clear Summary: លុបកំណត់ត្រាទាំង ' + pending.length + ' ចេញពីឧបករណ៍នេះ។ ទិន្នន័យក្នុង Google Sheet មិនប៉ះពាល់ទេ។' +
+      (un ? '\n\n⚠️ មាន ' + un + ' កំណត់ត្រាមិនទាន់ Sync — នឹងបាត់ជារៀងរហូត!' : '');
+    if (pending.length && confirm(t)) { pending = []; jset(K.pend, pending); fDate = ''; fCat = ''; renderPending(); msg('✓ បាន Clear Summary'); }
+  };
+  $('clrsync').onclick = function () {
+    if (confirm('លុបកំណត់ត្រាដែល Sync រួចចេញពីឧបករណ៍? (ទិន្នន័យក្នុង Google Sheet នៅដដែល)')) {
+      pending = pending.filter(function (p) { return !p.synced; }); jset(K.pend, pending); renderPending();
+    }
+  };
 
-  // ---------- sync ----------
-  function sync(quiet) {
+  // ---------- sync (manual only) ----------
+  function sync() {
     var url = getUrl();
     if (syncing) return;
-    if (!pending.length) { if (!quiet) msg('គ្មានអ្វីត្រូវ Sync'); return; }
+    var todo = unsynced();
+    if (!todo.length) { msg('គ្មានអ្វីត្រូវ Sync'); return; }
     if (!url) { msg('សូមបញ្ចូល Apps Script URL ក្នុង Settings', true); $('set').open = true; return; }
     if (!navigator.onLine) { msg('មិនទាន់មាន internet — ទុកក្នុងឧបករណ៍សិន', true); return; }
     syncing = true; $('sync').disabled = true; msg('កំពុង Sync…');
-    var done = 0;
+    var done = 0, idx = 0;
     (function next() {
-      if (!pending.length) { finish(); return; }
-      var rec = pending[0];
+      if (idx >= todo.length) { finish(); return; }
+      var rec = todo[idx];
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'rice', record: rec }), redirect: 'follow' })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j || !j.ok) throw new Error((j && j.error) || 'error');
-          pending.shift(); jset(K.pend, pending); done++; renderPending(); next();
+          rec.synced = true; jset(K.pend, pending); done++; idx++; renderPending(); next();
         })
         .catch(function (err) { finish(err); });
     })();
     function finish(err) {
       syncing = false; $('sync').disabled = false; renderPending();
-      if (err) msg('Sync បរាជ័យ (' + (err.message || err) + ') — នៅសល់ ' + pending.length + ' កំណត់ត្រា', true);
+      if (err) msg('Sync បរាជ័យ (' + (err.message || err) + ') — នៅសល់ ' + unsynced().length + ' កំណត់ត្រា', true);
       else msg('✓ Sync ចូល Google Sheet រួចរាល់ ' + done + ' កំណត់ត្រា');
     }
   }
-  $('sync').onclick = function () { sync(false); };
+  $('sync').onclick = function () { sync(); };
 
   // ---------- farmers list ----------
   function loadFarmers(manual) {
@@ -317,7 +367,7 @@ select{appearance:auto;cursor:pointer}
 
   // ---------- network ----------
   function netUI() { var n = $('net'); n.textContent = navigator.onLine ? '● Online' : '● Offline'; n.className = 'pill ' + (navigator.onLine ? 'on' : 'off'); }
-  window.addEventListener('online', function () { netUI(); loadFarmers(false); sync(true); });
+  window.addEventListener('online', function () { netUI(); loadFarmers(false); });
   window.addEventListener('offline', netUI);
 
   // ---------- init ----------
@@ -326,7 +376,6 @@ select{appearance:auto;cursor:pointer}
   $('code').value = draft.code || ''; $('cat').value = draft.cat || '';
   lookup(); render(); renderPending(); netUI();
   loadFarmers(false);
-  if (pending.length && navigator.onLine) sync(true);
 })();
 </script>
 </body>
