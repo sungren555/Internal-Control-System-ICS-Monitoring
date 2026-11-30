@@ -54,6 +54,7 @@ details summary{cursor:pointer;font-weight:700}
 select{appearance:auto;cursor:pointer}
 .cat{margin-top:12px}
 [hidden]{display:none!important}
+.editbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accsoft);border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-weight:700;font-size:14px}
 .stack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -73,7 +74,7 @@ select{appearance:auto;cursor:pointer}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v39</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v40</small></h1>
     <div class="r">
       <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
       <span class="pill" id="net">…</span>
@@ -83,6 +84,7 @@ select{appearance:auto;cursor:pointer}
 
   <!-- Calculator -->
   <div class="card">
+    <div class="editbar" id="editbar" hidden><span id="edtxt"></span><button class="btn ghost sm" id="edcancel" type="button">បោះបង់ការកែ</button></div>
     <div class="stack">
       <div>
         <label for="code">លេខកូដគ្រួសារ (Family Code)</label>
@@ -282,17 +284,40 @@ select{appearance:auto;cursor:pointer}
     if (!$('cat').value) { msg('សូមជ្រើសរើសពូជស្រូវ', true); $('cat').focus(); return; }
     if (!draft.sacks.length) { msg('មិនទាន់មានបេស្រូវ', true); $('wt').focus(); return; }
     var f = farmers[c] || {};
-    pending.push({
+    var rec = {
       id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       ts: new Date().toISOString(), date: today(), code: c, cat: $('cat').value,
       h: f.h || '', w: f.w || '', n: draft.sacks.length,
       total: Math.round(total() * 100) / 100, weights: draft.sacks.slice()
-    });
+    };
+    var edited = false;
+    if (draft.editId) {   // editing a record that is not synced yet: replace it in place (same id)
+      var ix = -1;
+      pending.forEach(function (p, i) { if (p.id === draft.editId) ix = i; });
+      if (ix >= 0 && !pending[ix].synced) { rec.id = pending[ix].id; rec.date = pending[ix].date; pending[ix] = rec; edited = true; }
+    }
+    if (!edited) pending.push(rec);
     jset(K.pend, pending);
-    draft = { code: '', cat: '', sacks: [] }; ed = -1; $('code').value = ''; $('cat').value = ''; lookup(); render(); renderPending();
-    msg('✓ បាន Save ក្នុងឧបករណ៍ហើយ (' + c + ')');
+    draft = { code: '', cat: '', sacks: [] }; ed = -1; $('code').value = ''; $('cat').value = ''; lookup(); render(); renderPending(); showEdit();
+    msg(edited ? '✓ បានកែកំណត់ត្រាហើយ (' + c + ')' : '✓ បាន Save ក្នុងឧបករណ៍ហើយ (' + c + ')');
     $('code').focus();
   };
+
+  // ---------- edit a saved (not yet synced) record ----------
+  function showEdit() { $('editbar').hidden = !draft.editId; $('edtxt').textContent = '✏️ កំពុងកែកំណត់ត្រា ' + (draft.code || ''); }
+  $('edcancel').onclick = function () {
+    draft = { code: '', cat: '', sacks: [] }; ed = -1; $('code').value = ''; $('cat').value = ''; lookup(); render(); showEdit(); msg('');
+  };
+  $('plist').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pedit]'); if (!b) return;
+    var p = pending[+b.dataset.pedit];
+    if (!p || p.synced) return;
+    if (draft.sacks.length && draft.editId !== p.id && !confirm('មានទិន្នន័យកំពុងវាយ — ជំនួសដោយកំណត់ត្រានេះ?')) return;
+    draft = { code: p.code, cat: p.cat, sacks: p.weights.slice(), editId: p.id }; ed = -1;
+    $('code').value = p.code; $('cat').value = p.cat; lookup(); render(); showEdit();
+    msg('✏️ កែបេបាន រួចចុច Save Offline ដើម្បីជំនួស');
+    try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (x) {}
+  });
 
   // ---------- storage (all records kept on this device) ----------
   function unsynced() { return pending.filter(function (p) { return !p.synced; }); }
@@ -331,7 +356,8 @@ select{appearance:auto;cursor:pointer}
       var i = pending.indexOf(p);
       return '<div class="pend"><span><b>' + esc(p.code) + '</b> · ' + esc(p.h) + (p.w && p.w !== 'N/A' ? ' / ' + esc(p.w) : '') +
         '<small>' + esc(p.cat) + ' · ' + p.n + ' បេ · ' + p.total.toFixed(2) + ' kg · ' + esc(p.date) + ' · ' + (p.synced ? '✅ Sync រួច' : '⏳ មិនទាន់ Sync') + '</small></span>' +
-        '<button class="btn ghost" data-pdel="' + i + '" style="padding:6px 10px">🗑</button></div>';
+        '<span style="display:flex;gap:6px;flex:none">' + (p.synced ? '' : '<button class="btn ghost" data-pedit="' + i + '" style="padding:6px 10px" aria-label="កែ">✏️</button>') +
+        '<button class="btn ghost" data-pdel="' + i + '" style="padding:6px 10px" aria-label="លុប">🗑</button></span></div>';
     }).join('');
   }
   $('plist').addEventListener('click', function (e) {
@@ -401,7 +427,7 @@ select{appearance:auto;cursor:pointer}
   $('url').value = getUrl();
   setFarmers(jget(K.farm, []));
   $('code').value = draft.code || ''; $('cat').value = draft.cat || '';
-  lookup(); render(); renderPending(); netUI();
+  lookup(); render(); renderPending(); netUI(); showEdit();
   loadFarmers(false);
 })();
 </script>
