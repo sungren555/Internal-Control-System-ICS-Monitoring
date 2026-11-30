@@ -57,7 +57,7 @@ select{appearance:auto;cursor:pointer}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v35</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v36</small></h1>
     <div class="r">
       <span class="pill" id="net">…</span>
       <button class="ibtn" id="theme" type="button" aria-label="Dark / Light">🌓</button>
@@ -93,10 +93,10 @@ select{appearance:auto;cursor:pointer}
   <div class="card">
     <div class="sec"><h2>⚖️ ២. SACK WEIGHING ENTRY</h2><button class="btn red" id="clear" type="button">Clear All Sacks</button></div>
     <label for="wt">Enter weight in kg:</label>
-    <div class="row">
-      <input id="wt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="85">
-      <button class="btn" id="add" type="button" style="min-width:110px">+ Add Sack</button>
-    </div>
+    <form class="row" id="wform" novalidate action="javascript:void(0)">
+      <input id="wt" type="number" inputmode="decimal" enterkeyhint="done" step="any" min="0" placeholder="85">
+      <button class="btn" id="add" type="submit" style="min-width:110px">+ Add Sack</button>
+    </form>
     <label style="margin-top:14px">បញ្ជីបេស្រូវដែលបានបញ្ចូល៖ <small style="font-weight:400;color:var(--muted)">(ចុចលើលេខ kg ដើម្បីកែ)</small></label>
     <div class="list" id="list"></div>
   </div>
@@ -223,8 +223,8 @@ select{appearance:auto;cursor:pointer}
     draft.sacks.push(Math.round(v * 100) / 100);
     $('wt').value = ''; $('wt').focus(); render();
   }
-  $('add').onclick = addSack;
-  $('wt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addSack(); } });
+  // a <form> makes the phone keyboard's Enter / Go / ✓ key work (keydown is unreliable on Android number keypads)
+  $('wform').addEventListener('submit', function (e) { e.preventDefault(); addSack(); });
   $('clear').onclick = function () {
     if (!draft.sacks.length) return;
     if (confirm('លុបបេទាំងអស់?')) { draft.sacks = []; ed = -1; render(); }
