@@ -13,7 +13,9 @@
 :root[data-theme="dark"]{--bar:#151c17;--ink:#eaf1ec;--muted:#93a198;--line:#2b372f;--ics:#6fcf7e;--fld:#6cc2ba;--rep:#b69cf0;--rice:#10ffc8;--icsbg:#1c3322;--fldbg:#1a3532;--repbg:#2a2440;--ricebg:#12281f}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bar);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Khmer",sans-serif;-webkit-tap-highlight-color:transparent}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top,0px)}
+html{overflow:hidden;overscroll-behavior:none}
+/* position:fixed + inset:0 fills the real visible screen (100vh is taller than the screen while the browser bars are showing, which pushed the menu off-screen) */
+body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 .stage{flex:1;min-height:0;position:relative;background:var(--bar)}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bar)}
 .stage iframe.on{display:block}
