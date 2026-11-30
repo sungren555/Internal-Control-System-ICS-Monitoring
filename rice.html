@@ -16,6 +16,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans 
 .pill{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
 .pill.on{color:var(--acc);border-color:var(--acc)}
 .pill.off{color:var(--warn);border-color:var(--warn)}
+.sheetbtn{text-decoration:none;font-size:14px!important;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap}
 .ibtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .sec{display:flex;justify-content:space-between;align-items:center;gap:8px;border-left:4px solid var(--acc);padding-left:10px;margin:0 0 12px}
@@ -72,8 +73,9 @@ select{appearance:auto;cursor:pointer}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v38</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v39</small></h1>
     <div class="r">
+      <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
       <span class="pill" id="net">…</span>
       <button class="ibtn" id="theme" type="button" aria-label="Dark / Light">🌓</button>
     </div>
