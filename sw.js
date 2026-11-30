@@ -1,5 +1,5 @@
 // Bump CACHE when you change index.html / ics.html / field.html so phones pick up the new version.
-const CACHE = 'ics-monitor-v34';
+const CACHE = 'ics-monitor-v35';
 const SHELL = [
   './',
   './index.html',
@@ -37,7 +37,7 @@ self.addEventListener('fetch', function (e) {
 
   // Network first so updates arrive, fall back to cache when offline.
   e.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: 'no-cache' }).then(function (res) {   // skip the browser HTTP cache so GitHub Pages updates show at once
       const copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(req, copy); });
       return res;
