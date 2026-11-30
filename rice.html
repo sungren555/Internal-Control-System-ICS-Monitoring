@@ -29,19 +29,20 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:default}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.names .box{padding:8px 12px}
 .box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .box small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
 .box b{font-size:15px;color:var(--acc);word-break:break-word}
 .hint{font-size:13px;margin-top:8px;color:var(--muted)}
 .hint.bad{color:var(--warn)}
-.list{min-height:90px;border:1px dashed var(--chipline);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;background:var(--card2);margin-top:6px}
+.list{min-height:64px;border:1px dashed var(--chipline);border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;background:var(--card2);margin-top:6px}
 .empty{color:var(--muted);font-size:14px;align-self:center}
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--chipline);border-radius:99px;padding:8px 14px;font-weight:700}
 .chip .n{color:var(--acc)}
 .chip .w{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .chip button{border:0;background:none;color:#ff8a8a;font-size:16px;cursor:pointer;padding:0 0 0 2px;line-height:1}
 .chip input{width:90px;padding:4px 8px;border-radius:8px}
-.tot{border-left:4px solid var(--acc);padding-left:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tot .box b{font-size:20px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .pend{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
@@ -51,61 +52,74 @@ details summary{cursor:pointer;font-weight:700}
 .msg{font-size:13px;margin-top:8px;min-height:18px}
 select{appearance:auto;cursor:pointer}
 .cat{margin-top:12px}
-@media(max-width:520px){.names,.tot,.actions{grid-template-columns:1fr}#pcard .names{grid-template-columns:1fr 1fr 1fr!important}#pcard .box{padding:8px}}
+[hidden]{display:none!important}
+.stack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sep{border:0;border-top:1px solid var(--line);margin:16px 0 14px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.lh label{margin:0}
+.btn.sm{padding:6px 12px;font-size:13px}
+.tot{margin-top:14px;border-left:0;padding-left:0}
+.tot .box small{font-size:12px}
+.hd{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;border-left:4px solid var(--acc);padding:2px 0 2px 10px;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.hd .t{font-weight:700;font-size:16px;color:var(--acc);flex:1}
+.hd .tg{font-size:13px;color:var(--muted);font-weight:700}
+.hd .pill:empty{display:none}
+@media(max-width:520px){.stack,.actions{grid-template-columns:1fr}.g3 .box{padding:8px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v36</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v37</small></h1>
     <div class="r">
       <span class="pill" id="net">…</span>
       <button class="ibtn" id="theme" type="button" aria-label="Dark / Light">🌓</button>
     </div>
   </div>
 
-  <!-- 1. Family -->
+  <!-- Calculator -->
   <div class="card">
-    <div class="sec"><h2>១. FAMILY CODE</h2></div>
-    <label for="code">លេខកូដគ្រួសារ (Family Code)</label>
-    <input id="code" list="codes" autocomplete="off" autocapitalize="characters" placeholder="ឧ. BM001">
-    <datalist id="codes"></datalist>
+    <div class="stack">
+      <div>
+        <label for="code">លេខកូដគ្រួសារ (Family Code)</label>
+        <input id="code" list="codes" autocomplete="off" autocapitalize="characters" placeholder="ឧ. BM001">
+        <datalist id="codes"></datalist>
+      </div>
+      <div>
+        <label for="cat">ពូជស្រូវ (Paddy)</label>
+        <select id="cat">
+          <option value="">Select Paddy Category...</option>
+          <option>Certified Seed</option>
+          <option>Foundation Seed - Phka Rumduol</option>
+          <option>Foundation Seed - Red Jasmine</option>
+          <option>Phka Rumduol</option>
+          <option>Red Jasmine</option>
+          <option>White Rice</option>
+        </select>
+      </div>
+    </div>
     <div class="names">
-      <div class="box"><small>ឈ្មោះប្តី (Husband)</small><b id="hus">—</b></div>
-      <div class="box"><small>ឈ្មោះប្រពន្ធ (Wife)</small><b id="wif">—</b></div>
+      <div class="box"><small>👨 ប្តី (Husband)</small><b id="hus">—</b></div>
+      <div class="box"><small>👩 ប្រពន្ធ (Wife)</small><b id="wif">—</b></div>
     </div>
     <div class="hint" id="fhint"></div>
-    <div class="cat">
-      <label for="cat">ពូជស្រូវ (Paddy Category)</label>
-      <select id="cat">
-        <option value="">Select Paddy Category...</option>
-        <option>Certified Seed</option>
-        <option>Foundation Seed - Phka Rumduol</option>
-        <option>Foundation Seed - Red Jasmine</option>
-        <option>Phka Rumduol</option>
-        <option>Red Jasmine</option>
-        <option>White Rice</option>
-      </select>
-    </div>
-  </div>
 
-  <!-- 2. Sacks -->
-  <div class="card">
-    <div class="sec"><h2>⚖️ ២. SACK WEIGHING ENTRY</h2><button class="btn red" id="clear" type="button">Clear All Sacks</button></div>
-    <label for="wt">Enter weight in kg:</label>
+    <hr class="sep">
+
+    <label for="wt">⚖️ ទម្ងន់បេ (kg) — វាយរួចចុច Enter</label>
     <form class="row" id="wform" novalidate action="javascript:void(0)">
       <input id="wt" type="number" inputmode="decimal" enterkeyhint="done" step="any" min="0" placeholder="85">
       <button class="btn" id="add" type="submit" style="min-width:110px">+ Add Sack</button>
     </form>
-    <label style="margin-top:14px">បញ្ជីបេស្រូវដែលបានបញ្ចូល៖ <small style="font-weight:400;color:var(--muted)">(ចុចលើលេខ kg ដើម្បីកែ)</small></label>
-    <div class="list" id="list"></div>
-  </div>
 
-  <!-- 3. Totals -->
-  <div class="card">
+    <div class="lh"><label>បញ្ជីបេ <small style="font-weight:400;color:var(--muted)">(ចុចលើលេខ kg ដើម្បីកែ)</small></label><button class="btn red sm" id="clear" type="button">Clear All Sacks</button></div>
+    <div class="list" id="list"></div>
+
     <div class="tot">
-      <div><label>សរុបចំនួនបេ (Total Sack):</label><div class="box"><b id="tn">0</b></div></div>
-      <div><label>សរុបទម្ងន់ស្រូវសរុប (Total Weight):</label><div class="box"><b id="tw">0.00 kg</b></div></div>
+      <div class="box"><small>សរុបចំនួនបេ (Total Sack)</small><b id="tn">0</b></div>
+      <div class="box"><small>សរុបទម្ងន់ (Total Weight)</small><b id="tw">0.00 kg</b></div>
     </div>
     <div class="actions">
       <button class="btn" id="save" type="button">💾 Save Offline</button>
@@ -114,23 +128,29 @@ select{appearance:auto;cursor:pointer}
     <div class="msg" id="msg"></div>
   </div>
 
-  <!-- Pending -->
+  <!-- Storage summary (collapsible) -->
   <div class="card" id="pcard">
-    <div class="sec"><h2>📦 STORAGE SUMMARY</h2></div>
-    <div class="names" style="margin:0 0 10px">
-      <div><label for="fdate">តាមថ្ងៃ (Date)</label><select id="fdate"></select></div>
-      <div><label for="fcat">តាមពូជ (Paddy)</label><select id="fcat"></select></div>
-    </div>
-    <div class="names" style="grid-template-columns:1fr 1fr 1fr;margin:0 0 6px">
-      <div class="box"><small>Total Sack</small><b id="sn">0</b></div>
-      <div class="box"><small>Total Weight</small><b id="sw">0.00 kg</b></div>
-      <div class="box"><small>ចំនួនកសិករ</small><b id="sf">0</b></div>
-    </div>
-    <div class="hint" id="sstat"></div>
-    <div id="plist"></div>
-    <div class="actions" style="margin-top:12px">
-      <button class="btn ghost" id="clrsync" type="button">🧹 លុបដែល Sync រួច</button>
-      <button class="btn red" id="clrall" type="button">🗑 Clear Summary</button>
+    <button class="hd" id="shead" type="button" aria-expanded="false">
+      <span class="t">📦 STORAGE SUMMARY</span>
+      <span class="pill" id="sbadge"></span>
+      <span class="tg" id="stog">▼ Show</span>
+    </button>
+    <div id="sbody" hidden>
+      <div class="g2" style="margin:12px 0 10px">
+        <div><label for="fdate">តាមថ្ងៃ (Date)</label><select id="fdate"></select></div>
+        <div><label for="fcat">តាមពូជ (Paddy)</label><select id="fcat"></select></div>
+      </div>
+      <div class="g3">
+        <div class="box"><small>Total Sack</small><b id="sn">0</b></div>
+        <div class="box"><small>Total Weight</small><b id="sw">0.00 kg</b></div>
+        <div class="box"><small>ចំនួនកសិករ</small><b id="sf">0</b></div>
+      </div>
+      <div class="hint" id="sstat"></div>
+      <div id="plist"></div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn ghost" id="clrsync" type="button">🧹 លុបដែល Sync រួច</button>
+        <button class="btn red" id="clrall" type="button">🗑 Clear Summary</button>
+      </div>
     </div>
   </div>
 
@@ -274,6 +294,10 @@ select{appearance:auto;cursor:pointer}
 
   // ---------- storage (all records kept on this device) ----------
   function unsynced() { return pending.filter(function (p) { return !p.synced; }); }
+  var sopen = jget('rw_sumopen', false);
+  function applySum() { $('sbody').hidden = !sopen; $('stog').textContent = sopen ? '▲ Hide' : '▼ Show'; $('shead').setAttribute('aria-expanded', sopen ? 'true' : 'false'); }
+  $('shead').onclick = function () { sopen = !sopen; jset('rw_sumopen', sopen); applySum(); };
+  applySum();
   var CATS = ['Certified Seed', 'Foundation Seed - Phka Rumduol', 'Foundation Seed - Red Jasmine', 'Phka Rumduol', 'Red Jasmine', 'White Rice'];
   var fDate = '', fCat = '';
   function fillFilters() {
@@ -298,6 +322,7 @@ select{appearance:auto;cursor:pointer}
     var vu = view.filter(function (p) { return !p.synced; }).length;
     $('sstat').textContent = pending.length ? ('កំណត់ត្រា ' + shown + '/' + pending.length + ' · មិនទាន់ Sync ' + vu + ' · Sync រួច ' + (shown - vu)) : 'មិនទាន់មានទិន្នន័យក្នុងឧបករណ៍';
     $('pc').textContent = un ? '(' + un + ')' : '';
+    $('sbadge').textContent = pending.length ? (un ? '⏳ ' + un + ' មិនទាន់ Sync' : '✅ Sync រួច') : '';
     $('clrsync').disabled = !(pending.length - un);
     $('clrall').disabled = !pending.length;
     $('plist').innerHTML = view.slice().reverse().map(function (p) {
