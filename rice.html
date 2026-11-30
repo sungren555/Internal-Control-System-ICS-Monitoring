@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rice Weight Calculator</title>
+<style>
+:root{--bg:#f1f5f2;--card:#ffffff;--card2:#f6f9f7;--input:#ffffff;--ink:#16221a;--muted:#5f6d64;--line:#d3ddd6;--acc:#0b8f6a;--accsoft:#dff3ea;--chip:#e3f4ec;--chipline:#0b8f6a;--btn:#0d9488;--btnink:#fff;--red:#b91c1c;--warn:#b45309}
+:root[data-theme="dark"]{--bg:#0e1511;--card:#18211c;--card2:#111814;--input:#0a0f0c;--ink:#eaf1ec;--muted:#93a198;--line:#2b372f;--acc:#10ffc8;--accsoft:#12281f;--chip:#0d4a3a;--chipline:#10c9a0;--btn:#0d9488;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Khmer","Khmer OS Battambang",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:12px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.top h1{font-size:18px;margin:0}
+.top .r{display:flex;gap:6px;align-items:center}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.pill.on{color:var(--acc);border-color:var(--acc)}
+.pill.off{color:var(--warn);border-color:var(--warn)}
+.ibtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:8px;border-left:4px solid var(--acc);padding-left:10px;margin:0 0 12px}
+.sec h2{margin:0;font-size:16px;letter-spacing:.3px;color:var(--acc)}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input{font:inherit;color:var(--ink);background:var(--input);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%;font-weight:600;min-width:0}
+input:focus{outline:2px solid var(--acc);outline-offset:0}
+.row{display:flex;gap:10px;align-items:stretch}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;color:var(--btnink);background:var(--btn);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.btn.red{background:var(--red)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:default}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.box small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.box b{font-size:15px;color:var(--acc);word-break:break-word}
+.hint{font-size:13px;margin-top:8px;color:var(--muted)}
+.hint.bad{color:var(--warn)}
+.list{min-height:90px;border:1px dashed var(--chipline);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;background:var(--card2);margin-top:6px}
+.empty{color:var(--muted);font-size:14px;align-self:center}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--chipline);border-radius:99px;padding:8px 14px;font-weight:700}
+.chip .n{color:var(--acc)}
+.chip .w{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.chip button{border:0;background:none;color:#ff8a8a;font-size:16px;cursor:pointer;padding:0 0 0 2px;line-height:1}
+.chip input{width:90px;padding:4px 8px;border-radius:8px}
+.tot{border-left:4px solid var(--acc);padding-left:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tot .box b{font-size:20px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pend{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.pend:first-child{border-top:0}
+.pend span small{color:var(--muted);display:block}
+details summary{cursor:pointer;font-weight:700}
+.msg{font-size:13px;margin-top:8px;min-height:18px}
+@media(max-width:520px){.names,.tot,.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🌾 Rice Weight Calculator</h1>
+    <div class="r">
+      <span class="pill" id="net">…</span>
+      <button class="ibtn" id="theme" type="button" aria-label="Dark / Light">🌓</button>
+    </div>
+  </div>
+
+  <!-- 1. Family -->
+  <div class="card">
+    <div class="sec"><h2>១. FAMILY CODE</h2></div>
+    <label for="code">លេខកូដគ្រួសារ (Family Code)</label>
+    <input id="code" list="codes" autocomplete="off" autocapitalize="characters" placeholder="ឧ. BM001">
+    <datalist id="codes"></datalist>
+    <div class="names">
+      <div class="box"><small>ឈ្មោះប្តី (Husband)</small><b id="hus">—</b></div>
+      <div class="box"><small>ឈ្មោះប្រពន្ធ (Wife)</small><b id="wif">—</b></div>
+    </div>
+    <div class="hint" id="fhint"></div>
+  </div>
+
+  <!-- 2. Sacks -->
+  <div class="card">
+    <div class="sec"><h2>⚖️ ២. SACK WEIGHING ENTRY</h2><button class="btn red" id="clear" type="button">Clear All Sacks</button></div>
+    <label for="wt">Enter weight in kg:</label>
+    <div class="row">
+      <input id="wt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="85">
+      <button class="btn" id="add" type="button" style="min-width:110px">+ Add Sack</button>
+    </div>
+    <label style="margin-top:14px">បញ្ជីបេស្រូវដែលបានបញ្ចូល៖ <small style="font-weight:400;color:var(--muted)">(ចុចលើលេខ kg ដើម្បីកែ)</small></label>
+    <div class="list" id="list"></div>
+  </div>
+
+  <!-- 3. Totals -->
+  <div class="card">
+    <div class="tot">
+      <div><label>សរុបចំនួនបេ (Total Sack):</label><div class="box"><b id="tn">0</b></div></div>
+      <div><label>សរុបទម្ងន់ស្រូវសរុប (Total Weight):</label><div class="box"><b id="tw">0.00 kg</b></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="save" type="button">💾 Save Offline</button>
+      <button class="btn ghost" id="sync" type="button">☁️ Sync to Google Sheet <span id="pc"></span></button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <!-- Pending -->
+  <div class="card" id="pcard" hidden>
+    <div class="sec"><h2>📦 PENDING (មិនទាន់ Sync)</h2></div>
+    <div id="plist"></div>
+  </div>
+
+  <div class="card">
+    <details id="set">
+      <summary>⚙️ Settings</summary>
+      <label for="url" style="margin-top:12px">Apps Script Web App URL</label>
+      <input id="url" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="saveurl" type="button">Save URL</button>
+        <button class="btn ghost" id="reload" type="button">🔄 ទាញបញ្ជីកសិករឡើងវិញ</button>
+      </div>
+      <div class="hint" id="fcount"></div>
+    </details>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw00uMO30du1WjM4Zl0WZtrwN_lSsfZ1u4HLwJGPXOaLZP6erVHQz4lcsS6QMTRyoOu/exec';  // same Web App as ICS Monitoring
+  var K = { url: 'rw_url', farm: 'rw_farmers', pend: 'rw_pending', draft: 'rw_draft', theme: 'rice_theme' };
+  function jget(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---------- theme ----------
+  function applyTheme(t) { document.documentElement.dataset.theme = t; }
+  var th = null; try { th = localStorage.getItem(K.theme); if (th !== 'dark' && th !== 'light') th = JSON.parse(localStorage.getItem('ics_theme') || 'null'); } catch (e) {}
+  if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(th);
+  $('theme').onclick = function () {
+    th = th === 'dark' ? 'light' : 'dark'; applyTheme(th);
+    try { localStorage.setItem(K.theme, th); } catch (e) {}
+  };
+
+  // ---------- state ----------
+  var farmers = {};                       // CODE -> {h, w}
+  var draft = jget(K.draft, { code: '', sacks: [] });
+  var pending = jget(K.pend, []);
+  var ed = -1;                            // index being edited
+  var syncing = false;
+
+  function getUrl() { return jget(K.url, '') || DEFAULT_URL; }
+  function setFarmers(arr) {
+    farmers = {};
+    var dl = $('codes'), html = '';
+    (arr || []).forEach(function (f) { farmers[String(f.c).toUpperCase()] = { h: f.h, w: f.w }; html += '<option value="' + esc(f.c) + '">'; });
+    dl.innerHTML = html;
+    $('fcount').textContent = 'កសិករក្នុង cache៖ ' + Object.keys(farmers).length + ' គ្រួសារ';
+  }
+  function saveDraft() { jset(K.draft, draft); }
+
+  // ---------- family lookup ----------
+  function lookup() {
+    var c = $('code').value.trim().toUpperCase();
+    draft.code = c; saveDraft();
+    var f = farmers[c], hint = $('fhint');
+    if (!c) { $('hus').textContent = '—'; $('wif').textContent = '—'; hint.textContent = ''; hint.className = 'hint'; return; }
+    if (f) { $('hus').textContent = f.h || '—'; $('wif').textContent = f.w || '—'; hint.textContent = '✓ រកឃើញគ្រួសារ'; hint.className = 'hint'; }
+    else {
+      $('hus').textContent = '—'; $('wif').textContent = '—';
+      hint.textContent = Object.keys(farmers).length ? '⚠️ រកមិនឃើញកូដនេះក្នុង Sheet Farmers' : '⚠️ មិនទាន់មានបញ្ជីកសិករ — ភ្ជាប់ internet ហើយចុច 🔄 ក្នុង Settings';
+      hint.className = 'hint bad';
+    }
+  }
+  $('code').addEventListener('input', lookup);
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('wt').focus(); } });
+
+  // ---------- sacks ----------
+  function total() { return draft.sacks.reduce(function (a, b) { return a + b; }, 0); }
+  function render() {
+    var h = '';
+    if (!draft.sacks.length) h = '<span class="empty">មិនទាន់មានបេ — វាយទម្ងន់ ហើយចុច Enter</span>';
+    draft.sacks.forEach(function (w, i) {
+      if (i === ed) h += '<span class="chip"><span class="n">#' + (i + 1) + '</span><input class="ce" type="number" inputmode="decimal" step="0.01" value="' + w + '" data-i="' + i + '"><button data-del="' + i + '" aria-label="លុប">✕</button></span>';
+      else h += '<span class="chip"><span class="n">#' + (i + 1) + '</span><span class="w" data-edit="' + i + '">' + w + ' kg</span><button data-del="' + i + '" aria-label="លុប">✕</button></span>';
+    });
+    $('list').innerHTML = h;
+    $('tn').textContent = draft.sacks.length;
+    $('tw').textContent = total().toFixed(2) + ' kg';
+    if (ed >= 0) { var ci = $('list').querySelector('.ce'); if (ci) { ci.focus(); ci.select(); } }
+    saveDraft();
+  }
+  function addSack() {
+    var v = parseFloat($('wt').value);
+    if (!(v > 0)) { $('wt').focus(); return; }
+    draft.sacks.push(Math.round(v * 100) / 100);
+    $('wt').value = ''; $('wt').focus(); render();
+  }
+  $('add').onclick = addSack;
+  $('wt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addSack(); } });
+  $('clear').onclick = function () {
+    if (!draft.sacks.length) return;
+    if (confirm('លុបបេទាំងអស់?')) { draft.sacks = []; ed = -1; render(); }
+  };
+  function commit(i, val) {
+    if (ed !== i) return;
+    ed = -1;
+    var v = parseFloat(val);
+    if (v > 0) draft.sacks[i] = Math.round(v * 100) / 100;
+    render(); $('wt').focus();
+  }
+  $('list').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.dataset.edit != null) { ed = +t.dataset.edit; render(); }
+    else if (t.dataset.del != null) { draft.sacks.splice(+t.dataset.del, 1); ed = -1; render(); }
+  });
+  $('list').addEventListener('keydown', function (e) {
+    if (!e.target.classList.contains('ce')) return;
+    var i = +e.target.dataset.i;
+    if (e.key === 'Enter') { e.preventDefault(); commit(i, e.target.value); }
+    else if (e.key === 'Escape') { ed = -1; render(); }
+  });
+  $('list').addEventListener('focusout', function (e) {
+    if (e.target.classList && e.target.classList.contains('ce')) commit(+e.target.dataset.i, e.target.value);
+  });
+
+  // ---------- save offline ----------
+  function msg(t, bad) { var m = $('msg'); m.textContent = t || ''; m.style.color = bad ? 'var(--warn)' : 'var(--acc)'; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  $('save').onclick = function () {
+    var c = $('code').value.trim().toUpperCase();
+    if (!c) { msg('សូមវាយលេខកូដគ្រួសារ', true); $('code').focus(); return; }
+    if (!draft.sacks.length) { msg('មិនទាន់មានបេស្រូវ', true); $('wt').focus(); return; }
+    var f = farmers[c] || {};
+    pending.push({
+      id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ts: new Date().toISOString(), date: today(), code: c,
+      h: f.h || '', w: f.w || '', n: draft.sacks.length,
+      total: Math.round(total() * 100) / 100, weights: draft.sacks.slice()
+    });
+    jset(K.pend, pending);
+    draft = { code: '', sacks: [] }; ed = -1; $('code').value = ''; lookup(); render(); renderPending();
+    msg('✓ បាន Save ក្នុងឧបករណ៍ហើយ (' + c + ')');
+    $('code').focus();
+    if (navigator.onLine && getUrl()) sync(true);
+  };
+
+  // ---------- pending list ----------
+  function renderPending() {
+    $('pcard').hidden = !pending.length;
+    $('pc').textContent = pending.length ? '(' + pending.length + ')' : '';
+    $('plist').innerHTML = pending.map(function (p, i) {
+      return '<div class="pend"><span><b>' + esc(p.code) + '</b> · ' + esc(p.h) + (p.w && p.w !== 'N/A' ? ' / ' + esc(p.w) : '') +
+        '<small>' + p.n + ' បេ · ' + p.total.toFixed(2) + ' kg · ' + esc(p.date) + '</small></span>' +
+        '<button class="btn ghost" data-pdel="' + i + '" style="padding:6px 10px">🗑</button></div>';
+    }).join('');
+  }
+  $('plist').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pdel]'); if (!b) return;
+    if (confirm('លុបកំណត់ត្រានេះ (មិនទាន់ Sync)?')) { pending.splice(+b.dataset.pdel, 1); jset(K.pend, pending); renderPending(); }
+  });
+
+  // ---------- sync ----------
+  function sync(quiet) {
+    var url = getUrl();
+    if (syncing) return;
+    if (!pending.length) { if (!quiet) msg('គ្មានអ្វីត្រូវ Sync'); return; }
+    if (!url) { msg('សូមបញ្ចូល Apps Script URL ក្នុង Settings', true); $('set').open = true; return; }
+    if (!navigator.onLine) { msg('មិនទាន់មាន internet — ទុកក្នុងឧបករណ៍សិន', true); return; }
+    syncing = true; $('sync').disabled = true; msg('កំពុង Sync…');
+    var done = 0;
+    (function next() {
+      if (!pending.length) { finish(); return; }
+      var rec = pending[0];
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'rice', record: rec }), redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) throw new Error((j && j.error) || 'error');
+          pending.shift(); jset(K.pend, pending); done++; renderPending(); next();
+        })
+        .catch(function (err) { finish(err); });
+    })();
+    function finish(err) {
+      syncing = false; $('sync').disabled = false; renderPending();
+      if (err) msg('Sync បរាជ័យ (' + (err.message || err) + ') — នៅសល់ ' + pending.length + ' កំណត់ត្រា', true);
+      else msg('✓ Sync ចូល Google Sheet រួចរាល់ ' + done + ' កំណត់ត្រា');
+    }
+  }
+  $('sync').onclick = function () { sync(false); };
+
+  // ---------- farmers list ----------
+  function loadFarmers(manual) {
+    var url = getUrl();
+    if (!url || !navigator.onLine) { if (manual) $('fcount').textContent = !url ? 'សូមបញ្ចូល URL ជាមុន' : 'មិនមាន internet'; return; }
+    fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=rice_farmers&t=' + Date.now(), { redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) { jset(K.farm, j.farmers); setFarmers(j.farmers); lookup(); } })
+      .catch(function () { if (manual) $('fcount').textContent = 'ទាញបញ្ជីមិនបាន'; });
+  }
+  $('saveurl').onclick = function () { jset(K.url, $('url').value.trim()); loadFarmers(true); };
+  $('reload').onclick = function () { loadFarmers(true); };
+
+  // ---------- network ----------
+  function netUI() { var n = $('net'); n.textContent = navigator.onLine ? '● Online' : '● Offline'; n.className = 'pill ' + (navigator.onLine ? 'on' : 'off'); }
+  window.addEventListener('online', function () { netUI(); loadFarmers(false); sync(true); });
+  window.addEventListener('offline', netUI);
+
+  // ---------- init ----------
+  $('url').value = getUrl();
+  setFarmers(jget(K.farm, []));
+  $('code').value = draft.code || '';
+  lookup(); render(); renderPending(); netUI();
+  loadFarmers(false);
+  if (pending.length && navigator.onLine) sync(true);
+})();
+</script>
+</body>
+</html>
