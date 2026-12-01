@@ -107,6 +107,9 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ct);back
 button:focus-visible,a:focus-visible{outline:3px solid var(--c-line);outline-offset:2px}
 
 .farmer{background:var(--c-soft);border:1px solid var(--c-line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:16.5px}
+.farmer{position:relative}
+.farmer .rec{position:absolute;top:12px;right:14px;max-width:42%;text-align:center;font-size:14px;line-height:1.35;font-weight:700;color:var(--no-t);border:1.5px solid currentColor;border-radius:10px;padding:6px 10px}
+@media (max-width:640px){.farmer .rec{position:static;max-width:none;margin-bottom:8px}}
 .farmer .none{color:var(--guide)}
 .farmer .bad{color:var(--no-t);font-weight:700}
 .farmer dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;align-items:baseline}
@@ -1202,13 +1205,12 @@ function matchFarmer() {
   if (!form.thresh || form.thresh.code !== up(hit.code)) form.thresh = { code: up(hit.code), plots: {} };
   var isDone = doneSet(cur).has(up(hit.code)) && !(form.editId && queue.some(function (q) { return q.id === form.editId && up(q.code) === up(hit.code); }));
   var ex = cur === 'ICS-I' ? eyeBlock('land', hit.code) : cur === 'ICS-II' ? eyeBlock('plots', hit.code) : null;
-  box.innerHTML = '<dl><dt>Family_ID</dt><dd>' + esc(hit.code) + '</dd>' +
+  box.innerHTML = (isDone ? '<div class="rec">បានកត់ត្រារួចហើយ · Already recorded</div>' : '') + '<dl><dt>Family_ID</dt><dd>' + esc(hit.code) + '</dd>' +
     '<dt>ប្តី Husband</dt><dd>' + esc(hit.hus || '-') + '</dd>' +
     '<dt>ប្រពន្ធ Wife</dt><dd>' + esc(hit.wife || '-') + '</dd>' +
     '<dt>ឆ្នាំចូលរួម Year</dt><dd>' + esc(hit.yearJoin || '-') + '</dd>' +
     (PREV_LABEL[cur] ? '<dt>' + PREV_LABEL[cur] + '</dt><dd><span class="tag ' + esc(hit.prev) + '" style="margin:0">' + esc(hit.prev || '-') + '</span></dd>' : '') +
-    (ex ? ex.row : '') + '</dl>' + (ex ? ex.body : '') + (cur === 'ICS-I' ? seedBlock(hit) : '') +
-    (isDone ? '<div class="bad" style="margin-top:6px">បានកត់ត្រារួចហើយ · Already recorded</div>' : '');
+    (ex ? ex.row : '') + '</dl>' + (ex ? ex.body : '') + (cur === 'ICS-I' ? seedBlock(hit) : '');
   syncStatusField();
 }
 function syncStatusField() {
