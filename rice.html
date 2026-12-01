@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rice Weight Calculator</title>
 <style>
-:root{--bg:#f3f5ee;--card:#ffffff;--card2:#f3f6f0;--input:#ffffff;--ink:#16221a;--muted:#5b675f;--line:#d9e0d6;--acc:#256b30;--accsoft:#e8f1e9;--chip:#e8f1e9;--chipline:#256b30;--btn:#256b30;--btnink:#fff;--red:#b91c1c;--warn:#b45309}
-:root[data-theme="dark"]{--bg:#0a0f1a;--card:#131b2e;--card2:#0f1626;--input:#1b2540;--ink:#e8eefb;--muted:#a9b6cf;--line:#27344f;--acc:#6fcf7e;--accsoft:#1f3023;--chip:#1f3023;--chipline:#6fcf7e;--btn:#2f8f4a;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24}
+:root{--bg:#f3f5ee;--card:#ffffff;--card2:#f3f6f0;--input:#ffffff;--ink:#16221a;--muted:#5b675f;--line:#d9e0d6;--acc:#256b30;--accsoft:#e8f1e9;--chip:#e8f1e9;--chipline:#256b30;--btn:#256b30;--btnink:#fff;--red:#b91c1c;--warn:#b45309;--cf:#ffd9df;--cft:#7a1f33}
+:root[data-theme="dark"]{--bg:#0a0f1a;--card:#131b2e;--card2:#0f1626;--input:#1b2540;--ink:#e8eefb;--muted:#a9b6cf;--line:#27344f;--acc:#6fcf7e;--accsoft:#1f3023;--chip:#1f3023;--chipline:#6fcf7e;--btn:#2f8f4a;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24;--cf:#3b2030;--cft:#ffb8c8}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Khmer","Khmer OS Battambang",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:12px 12px 40px}
@@ -54,6 +54,18 @@ details summary{cursor:pointer;font-weight:700}
 select{appearance:auto;cursor:pointer}
 .cat{margin-top:12px}
 [hidden]{display:none!important}
+.list.tbl{display:block;padding:0;overflow-x:auto;border-style:solid;border-color:var(--line);-webkit-overflow-scrolling:touch}
+.gt{border-collapse:separate;border-spacing:0;width:100%;font-weight:700}
+.gt th,.gt td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:6px 4px;min-width:66px;height:42px;font-size:16px}
+.gt thead th{border-top:0}
+.gt th.rn{position:sticky;left:0;z-index:1;background:var(--card2);color:var(--muted);min-width:54px}
+.gt .hdr{background:var(--accsoft);color:var(--acc)}
+.gt td.f{background:var(--cf);color:var(--cft);cursor:pointer}
+.gt td.nx{outline:1px dashed var(--muted);outline-offset:-4px;color:var(--muted);opacity:.4;font-weight:400;font-size:12px!important;cursor:pointer}
+.gt td.ed{padding:2px}
+.gt td.ed input{width:72px;padding:4px;font-size:16px;text-align:center;border-radius:6px}
+.gt td.ed button{display:block;margin:2px auto 0;border:0;background:none;color:#ff6b6b;font-size:13px;cursor:pointer;font-weight:700}
+.gt tfoot th,.gt tfoot td{background:var(--cf);color:var(--cft);border-bottom:0}
 .editbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accsoft);border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-weight:700;font-size:14px}
 .stack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -74,7 +86,7 @@ select{appearance:auto;cursor:pointer}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v40</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v42</small></h1>
     <div class="r">
       <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
       <span class="pill" id="net">…</span>
@@ -118,8 +130,9 @@ select{appearance:auto;cursor:pointer}
       <button class="btn" id="add" type="submit" style="min-width:110px">+ Add Sack</button>
     </form>
 
-    <div class="lh"><label>បញ្ជីបេ <small style="font-weight:400;color:var(--muted)">(ចុចលើលេខ kg ដើម្បីកែ)</small></label><button class="btn red sm" id="clear" type="button">Clear All Sacks</button></div>
+    <div class="lh"><label>តារាងបេ</label><span style="display:flex;gap:6px;flex:none"><button class="btn ghost sm" id="vtog" type="button">🔘 បញ្ជី</button><button class="btn red sm" id="clear" type="button">Clear All Sacks</button></span></div>
     <div class="list" id="list"></div>
+    <div class="hint">ចុចលើលេខក្នុងតារាងដើម្បីកែ · លុបលេខចោល ហើយចុច Enter = លុបបេ · តារាងបន្ថែមជួរថ្មីអូតូរៀងរាល់ ១០ បេ</div>
 
     <div class="tot">
       <div class="box"><small>សរុបចំនួនបេ (Total Sack)</small><b id="tn">0</b></div>
@@ -228,19 +241,56 @@ select{appearance:auto;cursor:pointer}
 
   // ---------- sacks ----------
   function total() { return draft.sacks.reduce(function (a, b) { return a + b; }, 0); }
-  function render() {
+  var view = jget('rw_view', 'table');          // 'table' (like the Excel sheet) or 'chips'
+  function fmt(n) { return String(Math.round(n * 100) / 100); }
+  function tableHTML() {
+    var s = draft.sacks, n = s.length, cols = Math.max(1, Math.ceil((n + 1) / 10)), r, c, i, t = '';
+    t += '<table class="gt"><thead><tr><th class="rn">ល.រ</th><th class="hdr" colspan="' + cols + '">ទំងន់ Kg</th></tr></thead><tbody>';
+    for (r = 0; r < 10; r++) {
+      t += '<tr><th class="rn">' + (r + 1) + '</th>';
+      for (c = 0; c < cols; c++) {
+        i = c * 10 + r;
+        if (i < n) {
+          if (i === ed) t += '<td class="f ed"><input class="ce" type="number" inputmode="decimal" enterkeyhint="done" step="any" value="' + s[i] + '" data-i="' + i + '"><button type="button" data-del="' + i + '" aria-label="លុប">✕ លុប</button></td>';
+          else t += '<td class="f" data-edit="' + i + '">' + fmt(s[i]) + '</td>';
+        } else if (i === n) t += '<td class="nx" data-next="1">#' + (i + 1) + '</td>';
+        else t += '<td></td>';
+      }
+      t += '</tr>';
+    }
+    t += '</tbody><tfoot><tr><th class="rn">Total</th>';
+    for (c = 0; c < cols; c++) {
+      var sum = s.slice(c * 10, c * 10 + 10).reduce(function (a, b) { return a + b; }, 0);
+      t += '<td>' + (sum ? fmt(sum) : '-') + '</td>';
+    }
+    return t + '</tr></tfoot></table>';
+  }
+  function chipsHTML() {
     var h = '';
     if (!draft.sacks.length) h = '<span class="empty">មិនទាន់មានបេ — វាយទម្ងន់ ហើយចុច Enter</span>';
     draft.sacks.forEach(function (w, i) {
-      if (i === ed) h += '<span class="chip"><span class="n">#' + (i + 1) + '</span><input class="ce" type="number" inputmode="decimal" step="0.01" value="' + w + '" data-i="' + i + '"><button data-del="' + i + '" aria-label="លុប">✕</button></span>';
+      if (i === ed) h += '<span class="chip"><span class="n">#' + (i + 1) + '</span><input class="ce" type="number" inputmode="decimal" step="any" value="' + w + '" data-i="' + i + '"><button data-del="' + i + '" aria-label="លុប">✕</button></span>';
       else h += '<span class="chip"><span class="n">#' + (i + 1) + '</span><span class="w" data-edit="' + i + '">' + w + ' kg</span><button data-del="' + i + '" aria-label="លុប">✕</button></span>';
     });
-    $('list').innerHTML = h;
+    return h;
+  }
+  function render() {
+    var L = $('list');
+    L.className = view === 'table' ? 'list tbl' : 'list';
+    L.innerHTML = view === 'table' ? tableHTML() : chipsHTML();
+    $('vtog').textContent = view === 'table' ? '🔘 បញ្ជី' : '📋 តារាង';
     $('tn').textContent = draft.sacks.length;
     $('tw').textContent = total().toFixed(2) + ' kg';
-    if (ed >= 0) { var ci = $('list').querySelector('.ce'); if (ci) { ci.focus(); ci.select(); } }
+    if (ed >= 0) { var ci = L.querySelector('.ce'); if (ci) { ci.focus(); ci.select(); } }
+    else if (view === 'table') {   // keep the next empty cell in view
+      var nx = L.querySelector('.nx');
+      if (nx) { var lr = L.getBoundingClientRect(), nr = nx.getBoundingClientRect();
+        if (nr.right > lr.right) L.scrollLeft += nr.right - lr.right + 8;
+        else if (nr.left < lr.left + 60) L.scrollLeft -= (lr.left + 60 - nr.left); }
+    }
     saveDraft();
   }
+  $('vtog').onclick = function () { view = view === 'table' ? 'chips' : 'table'; jset('rw_view', view); ed = -1; render(); };
   function addSack() {
     var v = parseFloat($('wt').value);
     if (!(v > 0)) { $('wt').focus(); return; }
@@ -258,11 +308,13 @@ select{appearance:auto;cursor:pointer}
     ed = -1;
     var v = parseFloat(val);
     if (v > 0) draft.sacks[i] = Math.round(v * 100) / 100;
+    else if (String(val).trim() === '') draft.sacks.splice(i, 1);   // cleared the number = delete this sack
     render(); $('wt').focus();
   }
   $('list').addEventListener('click', function (e) {
     var t = e.target;
-    if (t.dataset.edit != null) { ed = +t.dataset.edit; render(); }
+    if (t.dataset.next != null) { $('wt').focus(); }
+    else if (t.dataset.edit != null) { ed = +t.dataset.edit; render(); }
     else if (t.dataset.del != null) { draft.sacks.splice(+t.dataset.del, 1); ed = -1; render(); }
   });
   $('list').addEventListener('keydown', function (e) {
