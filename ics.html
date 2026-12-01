@@ -248,6 +248,30 @@ table.t5 button.num{min-width:36px;padding:2px 6px}
 .pc a{color:var(--ct)}
 .pbtn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 .lnk{border:0;background:none;padding:0;font:inherit;color:var(--ct);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.pc li[data-thr]{cursor:pointer;border-radius:10px}
+.pc li[data-thr]:active{background:var(--c-soft)}
+.thline{margin-top:6px;display:inline-block;font-size:14px;font-weight:700;border-radius:99px;padding:4px 12px;border:1.5px dashed var(--c);color:var(--ct);background:var(--card)}
+.thline.done{border-style:solid;background:var(--c-soft)}
+.thov{position:fixed;inset:0;z-index:1900;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.thbox{background:var(--card);color:var(--ink);width:100%;max-width:760px;max-height:100%;display:flex;flex-direction:column;border-radius:20px 20px 0 0;border:1px solid var(--line);overflow:hidden}
+@media(min-width:760px){.thov{align-items:center}.thbox{border-radius:20px;max-height:92vh}}
+.thhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--c);color:#fff}
+.thhd b{display:block;font-size:18px}.thhd small{display:block;opacity:.92;font-size:13.5px;margin-top:2px}
+.thhd button{flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:42px;min-height:42px;font-size:20px;cursor:pointer}
+.thbody{overflow:auto;padding:12px 14px;display:grid;gap:10px}
+.tha{border:1.5px solid var(--c-line);background:var(--c-soft);border-radius:14px;padding:10px 12px}
+.tha .nm{font-weight:700;font-size:16px;line-height:1.35}
+.tha .nm small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
+.tha .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.tha label{display:block;font-size:13.5px;color:var(--muted);font-weight:700;margin-bottom:3px;line-height:1.25}
+.tha input{min-height:58px;text-align:center;padding:6px;font-size:24px;font-weight:700}
+.tha .ro{min-height:58px;border-radius:12px;background:var(--card);border:1.5px dashed var(--ib);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:var(--ct)}
+.thft{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.thtot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.thtot>div{background:var(--field);border:1.5px solid var(--ib);border-radius:12px;padding:8px 10px}
+.thtot small{display:block;font-size:12.5px;color:var(--muted);line-height:1.25}
+.thtot b{font-size:34px;line-height:1.2;color:var(--ct)}
+.thbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
 .mapov{position:fixed;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column}
 .maphd{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--c);color:#fff}
 .maphd b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -568,6 +592,20 @@ header select.yearsel:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);backgroun
   <div id="mapBox"></div>
   <div id="mapLg" class="maplg"></div>
 </div>
+
+<div id="thOv" class="thov hidden" role="dialog" aria-modal="true">
+  <div class="thbox">
+    <div class="thhd"><div><b id="thTitle"></b><small id="thSub"></small></div><button type="button" id="thClose" aria-label="បិទ">✕</button></div>
+    <div class="thbody" id="thBody"></div>
+    <div class="thft">
+      <div class="thtot">
+        <div><small>សរុបចំនួនបេ/បាវ · Total Number of Sacks</small><b id="thTS">0</b></div>
+        <div><small>សរុបគីឡូ · Total Estimate Kg</small><b id="thTK">0</b></div>
+      </div>
+      <div class="thbtns"><button type="button" class="btn ghost" id="thClear">🗑 ជម្រះ</button><button type="button" class="btn primary" id="thSave">✅ រក្សាទុក · Save</button></div>
+    </div>
+  </div>
+</div>
 <script>
 (function () {
 'use strict';
@@ -869,6 +907,77 @@ function groupBy(name) {
 }
 function numOf(v) { var n = parseFloat(String(v || '').replace(/,/g, '')); return isNaN(n) ? 0 : n; }
 function fmtNum(n) { return String(Math.round(n * 100) / 100); }
+
+/* ---------- ICS-II threshing record per plot (paper form: sacks x kg/sack = total kg) ---------- */
+var TH_ACT = [
+  { k: 'flush', kh: 'បរិមាណស្រូវយកចេញ (សំអាតម៉ាស៊ីន)', en: 'Paddy Taken to Flush Machine' },
+  { k: 'sale',  kh: 'បរិមាណស្រូវត្រៀមទុកលក់',          en: 'Amount Of Paddy Prepared for Sale' },
+  { k: 'cons',  kh: 'បរិមាណស្រូវទុកហូប',                 en: 'Amount Of Paddy for Consumption' },
+  { k: 'seed',  kh: 'បរិមាណស្រូវទុកពូជ',                 en: 'Amount Of Paddy for Seed' },
+  { k: 'pay',   kh: 'ចំណាយថ្លៃឈ្នួលម៉ាស៊ីនបោក ឬម៉ាស៊ីនច្រូត', en: 'Payment For Threshing' }
+];
+var thCur = null;
+function thKey(code, plot, i) { return up(code) + '|' + (plot || ('#' + i)); }
+function threshOf(key) { return form.thresh && form.thresh.plots ? form.thresh.plots[key] : null; }
+function threshTotals(code) {
+  var n = 0, S = 0, K = 0;
+  if (form.thresh && form.thresh.code === up(code)) Object.keys(form.thresh.plots).forEach(function (k) { n++; S += form.thresh.plots[k].sacks; K += form.thresh.plots[k].kg; });
+  return { n: n, sacks: S, kg: K };
+}
+function thNum(v) { var n = parseFloat(String(v || '').replace(/,/g, '')); return isNaN(n) || n < 0 ? 0 : n; }
+function thCalc() {
+  var S = 0, K = 0;
+  $('thBody').querySelectorAll('.tha').forEach(function (box) {
+    var ins = box.querySelectorAll('input'), s = thNum(ins[0].value), k = thNum(ins[1].value), t = s * k;
+    box.querySelector('.ro').textContent = t ? fmtNum(t) : '0';
+    S += s; K += t;
+  });
+  $('thTS').textContent = fmtNum(S); $('thTK').textContent = fmtNum(K);
+  return { S: S, K: K };
+}
+function openThresh(code, i) {
+  var rows = groupBy('plots')[up(code)] || [], r = rows[i];
+  if (!r) return;
+  var key = thKey(code, r.plot, i), cur = threshOf(key);
+  thCur = { code: code, i: i, key: key, r: r };
+  $('thTitle').textContent = '🌾 កត់ត្រាបោក · Plot ' + (r.plot || '-');
+  $('thSub').textContent = [form.farmer ? form.farmer.code + ' ' + (form.farmer.hus || '') : '', r.variety, r.planted ? r.planted + ' ha' : ''].filter(Boolean).join(' · ');
+  $('thBody').innerHTML = TH_ACT.map(function (a) {
+    var v = (cur && cur.rows && cur.rows[a.k]) || {};
+    return '<div class="tha"><div class="nm">' + esc(a.kh) + '<small>' + esc(a.en) + '</small></div><div class="g">' +
+      '<div><label>ចំនួនបាវ/បេ<br>Sacks</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.s || '') + '"></div>' +
+      '<div><label>គីឡូ/បេ (ប៉ាន់ស្មាន)<br>Est. Kg/Sack</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.k || '') + '"></div>' +
+      '<div><label>គីឡូសរុប<br>Total Kg</label><div class="ro">0</div></div></div></div>';
+  }).join('');
+  thCalc();
+  $('thOv').classList.remove('hidden');
+  $('thBody').scrollTop = 0;
+}
+function closeThresh() { $('thOv').classList.add('hidden'); thCur = null; }
+function saveThresh() {
+  if (!thCur) return;
+  var rows = {}, any = false, tot = thCalc();
+  $('thBody').querySelectorAll('.tha').forEach(function (box, n) {
+    var ins = box.querySelectorAll('input'), s = thNum(ins[0].value), k = thNum(ins[1].value);
+    rows[TH_ACT[n].k] = { s: s, k: k, t: s * k };
+    if (s || k) any = true;
+  });
+  if (!form.thresh || form.thresh.code !== up(thCur.code)) form.thresh = { code: up(thCur.code), plots: {} };
+  if (!any) delete form.thresh.plots[thCur.key];
+  else form.thresh.plots[thCur.key] = { plot: thCur.r.plot || '', variety: thCur.r.variety || '', type: thCur.r.type || '', planted: thCur.r.planted || '', rows: rows, sacks: tot.S, kg: tot.K };
+  closeThresh(); matchFarmer();
+  toast(any ? 'បានកត់ត្រាការបោក ✓ ' + fmtNum(tot.S) + ' បេ · ' + fmtNum(tot.K) + ' kg (ចុច Save Offline ដើម្បីរក្សាទុក)' : 'បានជម្រះ');
+}
+function threshPayload() {   // flat objects sent to the sheet, one per plot
+  var out = [];
+  if (!(form.thresh && form.farmer && form.thresh.code === up(form.farmer.code))) return out;
+  Object.keys(form.thresh.plots).forEach(function (k) {
+    var p = form.thresh.plots[k], o = { plot: p.plot, variety: p.variety, type: p.type, planted: p.planted, sacks: Math.round(p.sacks * 100) / 100, kg: Math.round(p.kg * 100) / 100 };
+    TH_ACT.forEach(function (a) { var v = p.rows[a.k] || {}; o[a.k + '_s'] = v.s || 0; o[a.k + '_k'] = v.k || 0; o[a.k + '_t'] = Math.round((v.t || 0) * 100) / 100; });
+    out.push(o);
+  });
+  return out;
+}
 var SEED_UNIT = 'kg';
 var SEED_TYPES = [['prn', 'Phka Rumduol Normal'], ['rjn', 'Red Jasmine Normal'], ['prc', 'Phka Rumduol Certified Seed'], ['rjh', 'Red Jasmine High Quality Seed']];
 function seedRows(f) {
@@ -1042,21 +1151,27 @@ function closeMap() { $('mapOv').classList.add('hidden'); }
 
 function eyeBlock(kind, code) {
   var rows = groupBy(kind)[up(code)] || [], land = kind === 'land';
-  var key = kind + ':' + up(code), open = !!eyeOpen[key];
+  var key = kind + ':' + up(code), open = (key in eyeOpen) ? !!eyeOpen[key] : kind === 'plots';   // plots start open (they are tappable in ICS-II)
   var total = rows.reduce(function (t, r) { return t + numOf(land ? r.area : r.planted); }, 0);
   var label = land ? '🗺️ ក្បាលដី Parcel' : '🌱 ចំណែកដាំ Plot';
   var txt = rows.length + (land ? ' ក្បាល' : ' plot') + (total ? ' · ' + fmtNum(total) + ' ha' : '');
   var row = '<dt>' + label + '</dt><dd>' + esc(txt) + (rows.length
     ? ' <button type="button" class="eye" data-eye="' + kind + '" data-code="' + esc(code) + '" aria-expanded="' + open + '" title="មើលព័ត៌មានលម្អិត"><svg class="e-shut" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg><svg class="e-open" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') + '</dd>';
+  if (!land) {
+    var tt = threshTotals(code);
+    if (tt.n) row += '<dt>🌾 បោកបាន</dt><dd><b>' + fmtNum(tt.sacks) + ' បេ · ' + fmtNum(tt.kg) + ' kg</b></dd>';
+  }
   var body = '';
   if (rows.length) {
-    body = '<div class="eyebody' + (open ? '' : ' hidden') + '"><ul class="pc">' + rows.map(function (r) {
+    body = '<div class="eyebody' + (open ? '' : ' hidden') + '"><ul class="pc">' + rows.map(function (r, i) {
       if (land) {
         return '<li><div class="pt"><button type="button" class="pbtn"' + mapAttrs(r) + '>🗺️ Parcel_No: ' + esc(r.parcel || '-') + '</button><span>' + esc(r.area || '-') + ' ha</span></div><small>' +
           [esc(r.loc), esc(r.date || r.year), geoBtn(r)].filter(Boolean).join(' · ') + '</small></li>';
       }
-      return '<li><div class="pt"><b>Plot ' + esc(r.plot || '-') + '</b><span>' + esc(r.planted || '-') + ' ha</span></div><small>' +
-        [esc(r.variety), esc(r.type), esc(r.status), r.yield ? 'ទិន្នផលរំពឹង ' + esc(r.yield) : ''].filter(Boolean).join(' · ') + '</small></li>';
+      var th = threshOf(thKey(code, r.plot, i));
+      return '<li data-thr="' + i + '" data-code="' + esc(code) + '" tabindex="0" role="button"><div class="pt"><b>Plot ' + esc(r.plot || '-') + '</b><span>' + esc(r.planted || '-') + ' ha</span></div><small>' +
+        [esc(r.variety), esc(r.type), esc(r.status), r.yield ? 'ទិន្នផលរំពឹង ' + esc(r.yield) : ''].filter(Boolean).join(' · ') + '</small>' +
+        '<div class="thline' + (th ? ' done' : '') + '">' + (th ? '🌾 បោកបាន ' + fmtNum(th.sacks) + ' បេ · ' + fmtNum(th.kg) + ' kg · កែ' : '✏️ ចុចដើម្បីកត់ត្រាការបោក') + '</div></li>';
     }).join('') + '</ul></div>';
   }
   return { row: row, body: body };
@@ -1079,6 +1194,7 @@ function matchFarmer() {
     syncStatusField(); return;
   }
   form.farmer = hit;
+  if (!form.thresh || form.thresh.code !== up(hit.code)) form.thresh = { code: up(hit.code), plots: {} };
   var isDone = doneSet(cur).has(up(hit.code));
   var ex = cur === 'ICS-I' ? eyeBlock('land', hit.code) : cur === 'ICS-II' ? eyeBlock('plots', hit.code) : null;
   box.innerHTML = '<dl><dt>Family_ID</dt><dd>' + esc(hit.code) + '</dd>' +
@@ -1121,7 +1237,7 @@ function applySection() {
 
   var st = sticky[cur] || {};
   form = { date: st.date || today(), inspector: st.inspector || '', irpg: st.irpg || '', village: st.village || '',
-           code: '', farmer: null, status: '', compliance: '', extra: '', note: '' };
+           code: '', farmer: null, status: '', compliance: '', extra: '', note: '', thresh: { code: '', plots: {} } };
   $('fDate').value = form.date;
   $('fSearch').value = ''; $('dSearch').value = '';
   $('fCode').value = '';
@@ -1162,19 +1278,21 @@ function saveOffline() {
   if (doneSet(cur).has(up(f.farmer.code)) &&
       !confirm('Family_ID ' + f.farmer.code + ' ត្រូវបានកត់ត្រារួចហើយ។ រក្សាទុកម្តងទៀត?')) return;
 
+  var thr = cur === 'ICS-II' ? threshPayload() : [];
   queue.push({
     id: uid(), section: cur, year: year, savedAt: new Date().toISOString(),
     inspector: f.inspector, date: f.date, irpg: f.farmer.irpg, village: f.farmer.village, code: f.farmer.code,
     hus: f.farmer.hus, wife: f.farmer.wife, yearJoin: f.farmer.yearJoin,
     status: f.status, compliance: f.compliance,
-    extra: needExtra ? f.extra : '', note: needExtra ? '' : f.note
+    extra: needExtra ? f.extra : '', note: needExtra ? '' : f.note,
+    thresh: thr
   });
   store.set('ics_queue', queue);
   rememberSticky();
 
   // keep date/inspector/IRPG/village, clear the rest for the next farmer
   $('fCode').value = ''; $('fNote').value = ''; $('fStatus').value = '';
-  form.code = ''; form.farmer = null; form.status = ''; form.compliance = ''; form.extra = ''; form.note = '';
+  form.code = ''; form.farmer = null; form.status = ''; form.compliance = ''; form.extra = ''; form.note = ''; form.thresh = { code: '', plots: {} };
   mkSeg($('segCompl'), s.compl, 'compliance', updateNote);
   mkSeg($('segExtra'), s.extraOpts, 'extra');
   updateNote();
@@ -1201,7 +1319,7 @@ function renderQueue() {
       var isReg = q.section === 'FARMERS';
       return '<div class="q-item"><div class="t"><b>' + esc(q.code) + '</b> ' + esc(q.hus) +
         (q.compliance ? ' <span class="tag ' + esc(q.compliance) + '">' + esc(q.compliance) + '</span>' : '') +
-        '<small>' + (isReg ? 'ចុះឈ្មោះថ្មី → ' + esc(q.toYear) : esc(q.section)) + ' · ' + esc(q.village) + (q.date ? ' · ' + esc(q.date) : '') + '</small></div>' +
+        '<small>' + (isReg ? 'ចុះឈ្មោះថ្មី → ' + esc(q.toYear) : esc(q.section)) + ' · ' + esc(q.village) + (q.date ? ' · ' + esc(q.date) : '') + (q.thresh && q.thresh.length ? ' · 🌾 ' + fmtNum(q.thresh.reduce(function (t, x) { return t + x.sacks; }, 0)) + ' បេ · ' + fmtNum(q.thresh.reduce(function (t, x) { return t + x.kg; }, 0)) + ' kg' : '') + '</small></div>' +
         '<button data-del="' + esc(q.id) + '" aria-label="Delete">&times;</button></div>';
     }).join('');
     box.querySelectorAll('[data-del]').forEach(function (b) {
@@ -1573,372 +1691,4 @@ function renderSeedView() {
   var inI = base.filter(function (x) { return !sv.irpg || x.irpg === sv.irpg; });
   fillSelect($('svVillage'), uniqSorted(inI.map(function (x) { return x.village; })), 'ទាំងអស់ · All', sv.village);
   sv.village = $('svVillage').value;
-  var q = $('seedSearch').value.trim().toLowerCase(), tokens = q ? q.split(/\s+/) : [];
-  var items = inI.filter(function (x) { return !sv.village || x.village === sv.village; }).filter(function (x) {
-    var hay = [x.code, x.husKh, x.husEn, x.wifeKh, x.wifeEn].join(' ').toLowerCase();
-    return tokens.every(function (t) { return hay.indexOf(t) >= 0; });
-  }).sort(function (a, b) { return (a.irpg + a.village).localeCompare(b.irpg + b.village, undefined, { numeric: true }) || String(a.code).localeCompare(String(b.code), undefined, { numeric: true }); });
-  var tot = {}, grand = 0;
-  items.forEach(function (x) { seedRows(x).forEach(function (r) { tot[r.name] = (tot[r.name] || 0) + r.n; grand += r.n; }); });
-  $('svSum').innerHTML = '<span class="main">👥 ' + items.length + ' កសិករ</span>' + SEED_TYPES.filter(function (t) { return tot[t[1]]; }).map(function (t) {
-    return '<span>' + esc(t[1]) + ': ' + fmtNum(tot[t[1]]) + ' ' + SEED_UNIT + '</span>';
-  }).join('') + (grand ? '<span class="main">សរុប ' + fmtNum(grand) + ' ' + SEED_UNIT + '</span>' : '');
-  $('svList').innerHTML = items.slice(0, 300).map(function (x) {
-    var nm = esc(x.husEn || x.husKh) + (x.wifeEn && x.wifeEn !== 'Widower' ? ' / ' + esc(x.wifeEn) : '');
-    var kh = [x.husKh, x.wifeKh].filter(Boolean).join(' / ');
-    return '<li><div class="top"><code>' + esc(x.code) + '</code><span class="nm">' + nm + '</span></div>' +
-      '<small>' + (kh ? esc(kh) + ' · ' : '') + esc(x.irpg) + ' · ' + esc(x.village) + '</small>' +
-      '<div class="sd">' + seedRows(x).map(function (r) { return '<span>' + esc(r.name) + ' <em>' + fmtNum(r.n) + ' ' + SEED_UNIT + '</em></span>'; }).join('') + '</div></li>';
-  }).join('') + (items.length > 300 ? '<li>… និង ' + (items.length - 300) + ' ទៀត (ស្វែងរក ឬជ្រើស Village ដើម្បីបង្រួម)</li>' : '') ||
-    '<li>រកមិនឃើញកសិករខ្ចីពូជ។</li>';
-}
-function renderFlDash() {
-  var list = data.farmers, elig = eligibleSet(), c1 = ics1Map();
-  fillSelect($('fdIrpg'), uniqSorted(list.map(function (x) { return x.irpg; })), 'ទាំងអស់ · All', fdash.irpg);
-  fdash.irpg = $('fdIrpg').value;
-  var inI = list.filter(function (x) { return !fdash.irpg || x.irpg === fdash.irpg; });
-  fillSelect($('fdVillage'), uniqSorted(inI.map(function (x) { return x.village; })), 'ទាំងអស់ · All', fdash.village);
-  fdash.village = $('fdVillage').value;
-  var f = inI.filter(function (x) { return !fdash.village || x.village === fdash.village; });
-  var c = tally(f, c1, elig);
-  $('fTotal').textContent = c.t; $('fYes').textContent = c.y; $('fElig').textContent = c.e;
-  $('fNo').textContent = c.n; $('fResign').textContent = c.r; $('fLeft').textContent = c.t - c.y - c.n - c.r;
-  $('fSeed').textContent = f.filter(hasSeed).length;
-
-  $('flChart').innerHTML = f.length ? chartHtml(
-    [{ n: c.y, color: COL.yes, label: '✅ Yes' }, { n: c.n, color: COL.no, label: '❌ No' }, { n: c.r, color: COL.resign, label: '🚪 Resign' },
-     { n: c.t - c.y - c.n - c.r, color: COL.left, label: '⏳ មិនទាន់ត្រួតពិនិត្យ' }],
-    f.length, Math.round(c.y * 100 / f.length) + '%', 'ជាប់ ICS-I',
-    [{ n: c.e, color: COL.elig, label: '🚀 បន្តឆ្នាំក្រោយ' }]) : '';
-  var g = {};
-  f.forEach(function (x) {
-    var k = x.irpg + '\u0000' + x.village;
-    g[k] = g[k] || { irpg: x.irpg, village: x.village, items: [] };
-    g[k].items.push(x);
-  });
-  var vrows = Object.keys(g).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).map(function (k) { return g[k]; });
-  $('flVillages').innerHTML = (!fdash.village && vrows.length)
-    ? collapsible('flv', '🏘️ តាមភូមិ By village', vrows.length, flTable('IRPG · Village', vrows.map(function (r) {
-        return { label: esc(r.irpg) + ' · ' + esc(r.village), c: tally(r.items, c1, elig), o: { irpg: r.irpg, village: r.village } };
-      })))
-    : '';
-  var lrows = LV_ORDER.concat(['']).map(function (k) {
-    var items = f.filter(function (x) { return classifyLevel(x.level) === k; });
-    return { label: esc(lvLabel(k)), c: tally(items, c1, elig), o: { lvl: k } };
-  }).filter(function (r) { return r.c.t; });
-  $('flLevels').innerHTML = lrows.length ? collapsible('fll', '🪜 តាមកម្រិត By level', lrows.length, flTable('កម្រិត Level', lrows))
-    : '<p class="hint">មិនទាន់មានទិន្នន័យ — ចុចប៊ូតុង ↻ ដើម្បីទាញបញ្ជីកសិករ។</p>';
-
-  document.querySelectorAll('button.stat[data-fk]').forEach(function (b) {
-    b.classList.toggle('sel', !!flDetail && flDetail.fromTile && flDetail.kind === b.dataset.fk);
-  });
-  renderFlDetail(f, elig, c1);
-  renderTrack('fdSearch', 'fdSearchRes');
-}
-function renderFlDetail(f, elig, c1) {
-  var box = $('flDetail');
-  if (!flDetail) { box.classList.add('hidden'); return; }
-  var items = f.filter(function (x) {
-    if (flDetail.irpg && x.irpg !== flDetail.irpg) return false;
-    if (flDetail.village && x.village !== flDetail.village) return false;
-    if (flDetail.lvl !== null && classifyLevel(x.level) !== flDetail.lvl) return false;
-    var k = cls1(c1, x.code), e = elig.has(up(x.code));
-    switch (flDetail.kind) {
-      case 'total': return true;
-      case 'yes': return k === 'yes';
-      case 'no': return k === 'no';
-      case 'resign': return k === 'resign';
-      case 'nr': return k === 'no' || k === 'resign';
-      case 'left': return !k;
-      case 'elig': return e;
-      case 'seed': return hasSeed(x);
-    }
-    return false;
-  }).sort(function (a, b) {
-    return (a.irpg + a.village).localeCompare(b.irpg + b.village, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true });
-  });
-  var label = { total: 'សរុប', yes: 'ជាប់ ICS-I (Yes)', no: 'Compliance No', resign: 'Resign', nr: 'No / Resign', left: 'មិនទាន់ត្រួតពិនិត្យ', elig: 'បន្តឆ្នាំក្រោយ', seed: '🌾 កសិករខ្ចីពូជ' }[flDetail.kind];
-  var where = flDetail.village ? ' · ' + flDetail.irpg + ' · ' + flDetail.village : (flDetail.irpg ? ' · ' + flDetail.irpg : '');
-  $('flDTitle').textContent = label + (flDetail.lvl !== null ? ' · ' + lvLabel(flDetail.lvl) : '') + where + ' (' + items.length + ')';
-  var out = '', lastV = null;
-  items.slice(0, 600).forEach(function (x) {
-    var key = x.irpg + '|' + x.village;
-    if (key !== lastV) { lastV = key; out += '<li class="vil">' + esc(x.irpg) + ' · ' + esc(x.village) + '</li>'; }
-    var lk = classifyLevel(x.level), next = lk && elig.has(up(x.code)) ? ' → ' + LV[LV[lk].next].label : '';
-    var r = c1[up(x.code)], tag = r ? ' <span class="tag ' + esc(r.compliance) + '">ICS-I: ' + esc(r.compliance) + '</span>' : '';
-    out += '<li><code>' + esc(x.code) + '</code>' + esc(x.husEn || x.husKh) + (x.wifeEn && x.wifeEn !== 'Widower' ? ' / ' + esc(x.wifeEn) : '') + tag +
-      '<small>' + (flDetail.kind === 'seed' ? '🌾 ' + seedRows(x).map(function (r) { return esc(r.name) + ' ' + fmtNum(r.n) + ' ' + SEED_UNIT; }).join(' · ') + '<br>' : '') +
-      esc(x.level || '-') + esc(next) + '</small></li>';
-  });
-  if (items.length > 600) out += '<li>… និង ' + (items.length - 600) + ' ទៀត (ជ្រើស Village ដើម្បីបង្រួម)</li>';
-  $('flDList').innerHTML = out || '<li>មិនមានឈ្មោះទេ។</li>';
-  box.classList.remove('hidden');
-}
-function showFlDetail(d) {
-  flDetail = d; renderFlDash();
-  var box = $('flDetail'); if (!box.classList.contains('hidden')) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function renderExport() {
-  var targets = YEARS.filter(function (y) { return y > year; });
-  var sel = $('toYear');
-  sel.innerHTML = targets.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-  if (targets.indexOf(toYear) < 0) toYear = targets[0] || '';
-  sel.value = toYear;
-  var elig = eligibleSet();
-  var list = data.farmers.filter(function (x) { return elig.has(up(x.code)); });
-  var tr = {};
-  list.forEach(function (x) {
-    var k = classifyLevel(x.level), key = k || '?';
-    tr[key] = (tr[key] || 0) + 1;
-  });
-  var rows = LV_ORDER.concat(['?']).filter(function (k) { return tr[k]; });
-  var html;
-  if (!toYear) html = '<p class="hint warn">មិនមានឆ្នាំបន្ទាប់ទេ — បន្ថែមឆ្នាំថ្មីក្នុង YEARS (index.html) និង YEAR_FILES (Code.gs)។</p>';
-  else if (!list.length) html = '';
-  else html = '<table><thead><tr><th>កម្រិត ' + year + ' → ' + toYear + '</th><th>កសិករ</th></tr></thead><tbody>' +
-    rows.map(function (k) {
-      var txt = k === '?' ? 'មិនស្គាល់ (រក្សាដដែល)' : LV[k].label + ' → ' + LV[LV[k].next].label;
-      return '<tr><td>' + esc(txt) + '</td><td><b>' + tr[k] + '</b></td></tr>';
-    }).join('') + '<tr><td><b>សរុប Total</b></td><td><b>' + list.length + '</b></td></tr></tbody></table>';
-  $('exPrev').innerHTML = html;
-  var b = $('exportBtn');
-  b.textContent = exporting ? 'កំពុង Export…' : (toYear ? '📦 Export ICS-III → ' + toYear + (list.length ? ' (' + list.length + ')' : '') : 'Export');
-  b.disabled = !toYear || !list.length || !navigator.onLine || exporting;
-}
-async function doExport() {
-  if (!toYear || exporting) return;
-  if (!apiUrl) { setApi(); return; }
-  var n = eligibleSet().size;
-  if (!confirm('Export កសិករ ' + n + ' នាក់ ពីឆ្នាំ ' + year + ' ទៅ Farmers_List ឆ្នាំ ' + toYear + ' ?')) return;
-  exporting = true; renderExport();
-  var box = $('exResult');
-  try {
-    var res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                    body: JSON.stringify({ action: 'export', from: year, to: toYear }), redirect: 'follow' });
-    var j = await res.json();
-    if (!j.ok) throw new Error(j.error || 'Server error');
-    box.innerHTML = '<dl><dt>បានបន្ថែម Added</dt><dd>' + j.added + '</dd>' +
-      '<dt>មានរួចហើយ Already there</dt><dd>' + j.alreadyThere + '</dd>' +
-      (j.notFound ? '<dt>រកមិនឃើញក្នុង Register</dt><dd>' + j.notFound + '</dd>' : '') +
-      (j.unclassified ? '<dt>កម្រិតមិនស្គាល់ (រក្សាដដែល)</dt><dd>' + j.unclassified + '</dd>' : '') + '</dl>';
-    box.classList.remove('hidden');
-    toast('Export ជោគជ័យ → ' + toYear + ' ✓ (' + j.added + ' នាក់)');
-  } catch (e) {
-    toast('Export មិនបាន: ' + (e.message || ''));
-  }
-  exporting = false; renderExport();
-}
-
-function opt(v, t) { return '<option value="' + esc(v) + '">' + esc(t == null ? v : t) + '</option>'; }
-function fillSelectNew(sel, items, placeholder, value) {
-  setOpts(sel, opt('', placeholder) + items.map(function (v) { return opt(v); }).join('') + opt('__new', '+ ថ្មី New…'));
-  sel.value = items.indexOf(value) >= 0 ? value : '';
-}
-function suggestCode(village) {
-  var codes = data.farmers.filter(function (x) { return x.village === village; }).map(function (x) { return x.code; })
-    .concat(queue.filter(function (q) { return q.section === 'FARMERS' && q.village === village; }).map(function (q) { return q.code; }));
-  var best = null, max = -1;
-  codes.forEach(function (c) {
-    var m = /^(.*?)(\d+)$/.exec(String(c).trim());
-    if (m) { var n = parseInt(m[2], 10); if (n > max) { max = n; best = m; } }
-  });
-  if (!best) return '';
-  var next = String(max + 1);
-  while (next.length < best[2].length) next = '0' + next;
-  return best[1] + next;
-}
-function renderReg() {
-  $('regYearLbl').textContent = toYear || '—';
-  var irpgs = uniqSorted(data.farmers.map(function (x) { return x.irpg; }).concat(reg.custom.irpg));
-  fillSelectNew($('rIrpg'), irpgs, '— IRPG —', reg.irpg); reg.irpg = $('rIrpg').value;
-  var vill = uniqSorted(data.farmers.filter(function (x) { return !reg.irpg || x.irpg === reg.irpg; })
-    .map(function (x) { return x.village; }).concat(reg.custom.village));
-  fillSelectNew($('rVillage'), vill, '— Village —', reg.village); reg.village = $('rVillage').value;
-  var lv = $('rLevel');
-  if (!lv.options.length) lv.innerHTML = LV_ORDER.map(function (k) { return opt(k, LV[k].label); }).join('');
-  lv.value = reg.level;
-  if (!$('rYear').value && toYear) $('rYear').value = toYear;
-  var sg = reg.village ? suggestCode(reg.village) : '';
-  $('rCode').placeholder = sg ? 'ឧ. ' + sg : 'ឧ. BM054';
-  $('rCodeHint').textContent = sg ? 'កូដបន្ទាប់ដែលសមស្រប: ' + sg + ' (ចុចដើម្បីប្រើ)' : '';
-  $('rCodeHint').dataset.sg = sg;
-}
-function pickNew(sel, kind) {
-  var n = (prompt(kind === 'irpg' ? 'ឈ្មោះ IRPG ថ្មី:' : 'ឈ្មោះភូមិថ្មី:') || '').trim();
-  if (n && reg.custom[kind].indexOf(n) < 0) reg.custom[kind].push(n);
-  return n;
-}
-function saveReg() {
-  var v = function (id) { return $(id).value.trim(); };
-  var code = v('rCode').toUpperCase();
-  var miss = [];
-  if (!toYear) miss.push('Export year');
-  if (!reg.irpg) miss.push('IRPG');
-  if (!reg.village) miss.push('Village');
-  if (!code) miss.push('Family_ID');
-  if (!v('rHusKh') && !v('rHusEn')) miss.push('ឈ្មោះប្តី');
-  if (!v('rYear')) miss.push('Year join');
-  if (miss.length) { toast('សូមបំពេញ: ' + miss.join(', ')); return; }
-  if (data.farmers.some(function (x) { return up(x.code) === code; })) { toast('Family_ID ' + code + ' មានរួចហើយក្នុងបញ្ជីឆ្នាំ ' + year); return; }
-  if (queue.some(function (q) { return q.section === 'FARMERS' && q.toYear === toYear && up(q.code) === code; })) { toast('Family_ID ' + code + ' កំពុងរង់ចាំផ្ញើរួចហើយ'); return; }
-  queue.push({
-    id: uid(), section: 'FARMERS', year: year, toYear: toYear, savedAt: new Date().toISOString(),
-    irpg: reg.irpg, village: reg.village, code: code,
-    husKh: v('rHusKh'), husEn: v('rHusEn'), wifeKh: v('rWifeKh'), wifeEn: v('rWifeEn'),
-    hus: v('rHusEn') || v('rHusKh'), wife: v('rWifeEn') || v('rWifeKh'),
-    yearJoin: v('rYear'), level: reg.level, status: 'New farmer'
-  });
-  store.set('ics_queue', queue);
-  ['rCode', 'rHusKh', 'rHusEn', 'rWifeKh', 'rWifeEn'].forEach(function (id) { $(id).value = ''; });
-  renderReg(); renderQueue();
-  toast('រក្សាទុកក្នុងទូរស័ព្ទរួចហើយ ✓');
-  $('rCode').focus();
-}
-
-/* ---------- wiring ---------- */
-document.querySelectorAll('.tab').forEach(function (t) {
-  t.onclick = function () { if (cur === t.dataset.sec) return; cur = t.dataset.sec; store.set('ics_sec', cur); applySection(); window.scrollTo(0, 0); };
-});
-$('fDate').onchange = function () { form.date = this.value; rememberSticky(); };
-$('fInspector').onfocus = function () { inspTyped = false; this.select(); showInsp(); };
-$('fInspector').oninput = function () { inspTyped = true; showInsp(); };
-$('fInspector').onblur = function () { setTimeout(commitInsp, 250); };
-$('fInspector').onkeydown = function (e) {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  var m = inspMatches(inspTyped ? this.value : '');
-  if (m.length && inspTyped) pickInsp(m[0]); else commitInsp();
-  this.blur();
-};
-$('inspOpts').addEventListener('click', function (e) {
-  var b = e.target.closest('button[data-n]'); if (b) { pickInsp(b.dataset.n); $('fInspector').blur(); }
-});
-$('fIrpg').onchange = function () { form.irpg = this.value; form.village = ''; $('fCode').value = ''; refreshVillage(); rememberSticky(); };
-$('fVillage').onchange = function () { form.village = this.value; $('fCode').value = ''; refreshCodes(); rememberSticky(); };
-$('fCode').oninput = matchFarmer;
-$('mapClose').onclick = closeMap;
-$('mapBase').onclick = function () {
-  if (!map) return;
-  if (baseIsSat) { map.removeLayer(baseSat); baseStreet.addTo(map); this.textContent = '🛰️'; }
-  else { map.removeLayer(baseStreet); baseSat.addTo(map); this.textContent = '🗺️'; }
-  baseIsSat = !baseIsSat;
-};
-$('mapLoc').onclick = function () { if (map) map.locate({ enableHighAccuracy: true, timeout: 15000 }); };
-$('farmerBox').addEventListener('click', function (e) {
-  var mb = e.target.closest('[data-map]');
-  if (mb) { openParcelMap(mb.dataset.code, mb.dataset.parcel, mb.dataset.geo, mb.dataset.area); return; }
-  var eb = e.target.closest('[data-eye]');
-  if (eb) {
-    var k = eb.dataset.eye + ':' + up(eb.dataset.code);
-    eyeOpen[k] = !eyeOpen[k];
-    eb.setAttribute('aria-expanded', eyeOpen[k] ? 'true' : 'false');
-    var body = $('farmerBox').querySelector('.eyebody'); if (body) body.classList.toggle('hidden', !eyeOpen[k]);
-    return;
-  }
-  var b = e.target.closest('.pk'); if (!b) return;
-  $('fCode').value = b.dataset.code; matchFarmer();
-});
-$('fSearch').oninput = renderSearch;
-$('searchRes').addEventListener('click', function (e) { var b = e.target.closest('.sr'); if (b) pickSearch(b.dataset.code); });
-$('fStatus').onchange = function () { form.status = this.value; };
-$('dIrpg').onchange = function () { dash.irpg = this.value; dash.village = ''; detail = null; renderDash(); };
-$('dVillage').onchange = function () { dash.village = this.value; detail = null; renderDash(); };
-function showDetail(d) {
-  detail = d; renderDash();
-  var box = $('detail'); if (!box.classList.contains('hidden')) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-$('byVillage').addEventListener('click', function (e) {
-  var b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
-  if (detail && detail.kind === b.dataset.k && detail.irpg === b.dataset.i && detail.village === b.dataset.v) { detail = null; renderDash(); return; }
-  showDetail({ kind: b.dataset.k, irpg: b.dataset.i, village: b.dataset.v });
-});
-document.querySelectorAll('button.stat[data-k]').forEach(function (b) {
-  b.onclick = function () {
-    if (detail && detail.fromTile && detail.kind === b.dataset.k) { detail = null; renderDash(); return; }
-    showDetail({ kind: b.dataset.k, irpg: dash.irpg, village: dash.village, fromTile: true });
-  };
-});
-$('dClose').onclick = function () { detail = null; renderDash(); };
-$('fdIrpg').onchange = function () { fdash.irpg = this.value; fdash.village = ''; flDetail = null; renderFlDash(); };
-$('fdVillage').onchange = function () { fdash.village = this.value; flDetail = null; renderFlDash(); };
-document.querySelectorAll('button.stat[data-fk]').forEach(function (b) {
-  b.onclick = function () {
-    if (flDetail && flDetail.fromTile && flDetail.kind === b.dataset.fk) { flDetail = null; renderFlDash(); return; }
-    showFlDetail({ kind: b.dataset.fk, lvl: null, irpg: '', village: '', fromTile: true });
-  };
-});
-function flTableClick(e) {
-  var b = e.target.closest('button[data-fk]'); if (!b || b.disabled) return;
-  var d = { kind: b.dataset.fk, lvl: b.dataset.lv === undefined ? null : b.dataset.lv, irpg: b.dataset.i || '', village: b.dataset.v || '' };
-  if (flDetail && !flDetail.fromTile && flDetail.kind === d.kind && flDetail.lvl === d.lvl &&
-      (flDetail.irpg || '') === d.irpg && (flDetail.village || '') === d.village) { flDetail = null; renderFlDash(); return; }
-  showFlDetail(d);
-}
-$('flLevels').addEventListener('click', flTableClick);
-$('flVillages').addEventListener('click', flTableClick);
-$('dSearch').oninput = function () { renderTrack('dSearch', 'dSearchRes'); };
-$('fdSearch').oninput = function () { renderTrack('fdSearch', 'fdSearchRes'); };
-$('seedOpenBtn').onclick = function () { setSeedView(true); };
-$('seedBackBtn').onclick = function () { setSeedView(false); renderFarmers(); window.scrollTo(0, 0); };
-$('seedSearch').oninput = renderSeedView;
-$('svIrpg').onchange = function () { sv.irpg = this.value; sv.village = ''; renderSeedView(); };
-$('svVillage').onchange = function () { sv.village = this.value; renderSeedView(); };
-$('flDClose').onclick = function () { flDetail = null; renderFlDash(); };
-$('toYear').onchange = function () { toYear = this.value; renderFarmers(); };
-$('exportBtn').onclick = doExport;
-$('rIrpg').onchange = function () {
-  var val = this.value;
-  if (val === '__new') val = pickNew(this, 'irpg');
-  reg.irpg = val; reg.village = ''; renderReg();
-};
-$('rVillage').onchange = function () {
-  var val = this.value;
-  if (val === '__new') val = pickNew(this, 'village');
-  reg.village = val; renderReg();
-};
-$('rLevel').onchange = function () { reg.level = this.value; };
-$('rCodeHint').onclick = function () { if (this.dataset.sg) { $('rCode').value = this.dataset.sg; } };
-$('regSave').onclick = saveReg;
-
-$('saveBtn').onclick = saveOffline;
-$('submitBtn').onclick = submitQueue;
-$('syncBtn').onclick = function () { sync(false); };
-$('cfgBtn').onclick = setApi;
-$('themeBtn').onclick = function () { theme = theme === 'dark' ? 'light' : 'dark'; store.set('ics_theme', theme); applyTheme(); };
-if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
-  if (!store.get('ics_theme', null)) { theme = e.matches ? 'dark' : 'light'; applyTheme(); }
-});
-function setSheetLinks() {
-  var u = SHEET_URLS[year] || '#';
-  ['sheetBtn', 'sheetLink', 'sheetLink2'].forEach(function (id) { $(id).href = u; });
-}
-setSheetLinks();
-(function buildYearSel() {
-  var s = $('yearSel');
-  s.innerHTML = YEARS.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-  s.value = year;
-  s.onchange = function () {
-    year = this.value; store.set('ics_year', year);
-    data = loadData(year); flDetail = null; fdash = { irpg: '', village: '' };
-    setSheetLinks(); showSyncInfo(); applySection(); sync(true);
-  };
-})();
-window.addEventListener('online', function () { updateNet(); if (cur === 'FARMERS') renderExport(); sync(true); });
-window.addEventListener('offline', function () { updateNet(); if (cur === 'FARMERS') renderExport(); });
-setInterval(function () { if (!document.hidden && navigator.onLine && !submitting) sync(true); }, 180000);   // keep every inspector's view fresh
-document.addEventListener('visibilitychange', function () { if (!document.hidden && navigator.onLine) sync(true); });
-
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(function () {});
-}
-
-if (coll.reg) { $('regBtn').setAttribute('aria-expanded', 'true'); $('regBody').classList.remove('hidden'); }
-showSyncInfo();
-applySection();
-if (!apiUrl) toast('ដាក់ Web App URL ក្នុង ⚙ ជាមុនសិន');
-else sync(true);
-})();
-</script>
-</body>
-</html>
+  var q = $('seedSearch'
