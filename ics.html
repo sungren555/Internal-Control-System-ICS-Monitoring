@@ -134,6 +134,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--c-line);outline-off
 .q-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:16px}
 .q-item .t{flex:1;min-width:0}
 .q-item .t small{display:block;color:var(--guide);font-size:14px}
+.q-item .qe{color:var(--ct)!important;font-size:18px!important;margin-right:6px}
+.q-item{gap:0}
+.editbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c-soft);border:1.5px solid var(--c);color:var(--ct);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-weight:700;font-size:15px}
+.editbar button{border:1.5px solid var(--c);background:var(--card);color:var(--ct);border-radius:10px;min-height:38px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer}
 .q-item button{border:0;background:var(--card);color:var(--no-t);border:1px solid var(--line);border-radius:10px;font-size:20px;min-width:40px;min-height:40px;cursor:pointer}
 .tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 9px;color:#fff;margin-left:6px;vertical-align:1px}
 .tag.Yes{background:var(--yes)}.tag.No{background:var(--no)}.tag.Resign{background:var(--resign)}.tag.Fallow{background:var(--fallow)}.tag.info{background:#5b665f}
@@ -373,6 +377,7 @@ header select.yearsel:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);backgroun
 <div class="col" id="colL">
   <section class="card" id="formCard">
     <div class="card-h"><span class="pill"></span><h2 id="formTitle">ICS-I</h2></div>
+    <div id="editBar" class="editbar hidden"><span>✏️ កំពុងកែកំណត់ត្រា <b id="editTxt"></b></span><button type="button" id="editCancel">បោះបង់</button></div>
 
     <div class="grp"><span class="n">1</span>📍 ពេលវេលា និងទីតាំង <small>When &amp; where</small></div>
     <div class="row">
@@ -1195,7 +1200,7 @@ function matchFarmer() {
   }
   form.farmer = hit;
   if (!form.thresh || form.thresh.code !== up(hit.code)) form.thresh = { code: up(hit.code), plots: {} };
-  var isDone = doneSet(cur).has(up(hit.code));
+  var isDone = doneSet(cur).has(up(hit.code)) && !(form.editId && queue.some(function (q) { return q.id === form.editId && up(q.code) === up(hit.code); }));
   var ex = cur === 'ICS-I' ? eyeBlock('land', hit.code) : cur === 'ICS-II' ? eyeBlock('plots', hit.code) : null;
   box.innerHTML = '<dl><dt>Family_ID</dt><dd>' + esc(hit.code) + '</dd>' +
     '<dt>ប្តី Husband</dt><dd>' + esc(hit.hus || '-') + '</dd>' +
@@ -1250,6 +1255,7 @@ function applySection() {
   refreshIrpg();
 
   dash = { irpg: '', village: '' }; detail = null;
+  showEditBar();
   renderDash();
   renderQueue();
 }
@@ -1275,18 +1281,21 @@ function saveOffline() {
   if (needExtra && !f.extra) miss.push(s.extraName);
   if (miss.length) { toast('សូមបំពេញ: ' + miss.join(', ')); return; }
 
-  if (doneSet(cur).has(up(f.farmer.code)) &&
+  var editing = f.editId ? queue.filter(function (x) { return x.id === f.editId; })[0] : null;
+  if (!(editing && up(editing.code) === up(f.farmer.code)) && doneSet(cur).has(up(f.farmer.code)) &&
       !confirm('Family_ID ' + f.farmer.code + ' ត្រូវបានកត់ត្រារួចហើយ។ រក្សាទុកម្តងទៀត?')) return;
 
   var thr = cur === 'ICS-II' ? threshPayload() : [];
-  queue.push({
-    id: uid(), section: cur, year: year, savedAt: new Date().toISOString(),
+  var rec = {
+    id: editing ? editing.id : uid(), section: cur, year: year, savedAt: new Date().toISOString(),
     inspector: f.inspector, date: f.date, irpg: f.farmer.irpg, village: f.farmer.village, code: f.farmer.code,
     hus: f.farmer.hus, wife: f.farmer.wife, yearJoin: f.farmer.yearJoin,
     status: f.status, compliance: f.compliance,
     extra: needExtra ? f.extra : '', note: needExtra ? '' : f.note,
     thresh: thr
-  });
+  };
+  if (editing) queue[queue.indexOf(editing)] = rec; else queue.push(rec);
+  form.editId = '';
   store.set('ics_queue', queue);
   rememberSticky();
 
@@ -1298,9 +1307,46 @@ function saveOffline() {
   updateNote();
   refreshCodes();
   renderQueue(); renderDash();
-  toast('រក្សាទុកក្នុងទូរស័ព្ទរួចហើយ ✓');
+  showEditBar();
+  toast(editing ? 'បានកែកំណត់ត្រារួចហើយ ✓' : 'រក្សាទុកក្នុងទូរស័ព្ទរួចហើយ ✓');
   $('fCode').focus();
 }
+
+/* ---------- edit a record that is saved offline but not submitted yet ---------- */
+function showEditBar() {
+  var q = form.editId ? queue.filter(function (x) { return x.id === form.editId; })[0] : null;
+  $('editBar').classList.toggle('hidden', !q);
+  $('editTxt').textContent = q ? q.code + ' ' + (q.hus || '') : '';
+}
+function editQueued(id) {
+  var q = queue.filter(function (x) { return x.id === id; })[0];
+  if (!q || q.section === 'FARMERS' || q.section !== cur) return;
+  if (form.farmer && form.editId !== id && !confirm('មានទិន្នន័យកំពុងវាយ — ជំនួសដោយកំណត់ត្រានេះ?')) return;
+  form.editId = id;
+  form.date = q.date; form.inspector = q.inspector; form.irpg = q.irpg; form.village = q.village;
+  form.compliance = q.compliance || ''; form.extra = q.extra || ''; form.note = q.note || ''; form.status = q.status || '';
+  $('fDate').value = q.date || today();
+  $('fInspector').value = q.inspector || '';
+  $('fNote').value = q.note || '';
+  if (cur === 'ICS-I') $('fStatus').value = q.status || '';
+  $('fCode').value = q.code;
+  mkSeg($('segCompl'), SEC[cur].compl, 'compliance', updateNote);
+  mkSeg($('segExtra'), SEC[cur].extraOpts, 'extra');
+  refreshIrpg();                       // re-fills IRPG / Village / code and shows the farmer
+  if (cur === 'ICS-II' && q.thresh && q.thresh.length) {   // put the threshing record back
+    var plots = {};
+    q.thresh.forEach(function (t, i) {
+      var rows = {};
+      TH_ACT.forEach(function (a) { rows[a.k] = { s: t[a.k + '_s'] || 0, k: t[a.k + '_k'] || 0, t: t[a.k + '_t'] || 0 }; });
+      plots[thKey(q.code, t.plot, i)] = { plot: t.plot, variety: t.variety, type: t.type, planted: t.planted, rows: rows, sacks: t.sacks, kg: t.kg };
+    });
+    form.thresh = { code: up(q.code), plots: plots };
+  }
+  updateNote(); matchFarmer(); showEditBar();
+  try { $('formCard').scrollIntoView({ block: 'start' }); } catch (e) {}
+  toast('កែបាន រួចចុច Save Offline ដើម្បីជំនួស');
+}
+$('editCancel').onclick = function () { applySection(); };
 
 /* ---------- queue + submit ---------- */
 function qMine() { return queue.filter(function (q) { return q.section === cur && q.year === year; }); }
@@ -1320,8 +1366,10 @@ function renderQueue() {
       return '<div class="q-item"><div class="t"><b>' + esc(q.code) + '</b> ' + esc(q.hus) +
         (q.compliance ? ' <span class="tag ' + esc(q.compliance) + '">' + esc(q.compliance) + '</span>' : '') +
         '<small>' + (isReg ? 'ចុះឈ្មោះថ្មី → ' + esc(q.toYear) : esc(q.section)) + ' · ' + esc(q.village) + (q.date ? ' · ' + esc(q.date) : '') + (q.thresh && q.thresh.length ? ' · 🌾 ' + fmtNum(q.thresh.reduce(function (t, x) { return t + x.sacks; }, 0)) + ' បេ · ' + fmtNum(q.thresh.reduce(function (t, x) { return t + x.kg; }, 0)) + ' kg' : '') + '</small></div>' +
+        (isReg ? '' : '<button class="qe" data-edit="' + esc(q.id) + '" aria-label="Edit">✏️</button>') +
         '<button data-del="' + esc(q.id) + '" aria-label="Delete">&times;</button></div>';
     }).join('');
+    box.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { editQueued(b.dataset.edit); }; });
     box.querySelectorAll('[data-del]').forEach(function (b) {
       b.onclick = function () {
         if (!confirm('លុបទិន្នន័យនេះ?')) return;
