@@ -193,6 +193,8 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .sr small{display:block;color:var(--guide);font-size:14px;margin-top:1px}
 .sr .tag{margin:0;white-space:nowrap;flex:none}
 .sr-note{padding:10px 12px;font-size:14px;color:var(--guide)}
+.keybtn{flex:none;border:0;border-radius:99px;background:var(--c);color:#fff;font:inherit;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.keybtn:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .sr.st{cursor:default;display:block}
 .sr.st:hover{background:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -554,6 +556,17 @@ header select.yearsel:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);backgroun
       <input id="dSearch" type="search" autocomplete="off" placeholder="ស្វែងរក ID ឬឈ្មោះ…">
       <div class="sres hidden" id="dSearchRes"></div>
     </div>
+    <div id="keyWrap" class="hidden">
+      <button type="button" class="coll" data-coll="sk" aria-expanded="false"><span>🔑 Interview Key · Reject តាម Server</span><span class="chev">▸</span></button>
+      <div class="collbody hidden">
+        <label class="srch-l"><small>ស្វែងរកតាម Inspector + Date → ចុច Key ដើម្បីបើក Server (Key ត្រូវបានចម្លងស្វ័យប្រវត្តិ)</small></label>
+        <div class="row">
+          <div><label for="kInsp">Inspector</label><select id="kInsp"></select></div>
+          <div><label for="kDate">Date</label><input type="date" id="kDate"></div>
+        </div>
+        <div class="sres hidden" id="keyRes"></div>
+      </div>
+    </div>
     <div class="row">
       <div>
         <label for="dIrpg">IRPG</label>
@@ -738,7 +751,7 @@ function matchStatus(s) {
 
 /* ---------- collapsible blocks (open/closed state is remembered) ---------- */
 var coll = store.get('ics_coll', {});
-coll.sf = coll.sd = coll.sfd = false;   // search boxes always start hidden
+coll.sf = coll.sd = coll.sfd = coll.sk = false;   // search boxes always start hidden
 function collapsible(key, title, n, inner) {
   var o = !!coll[key];
   return '<button type="button" class="coll" data-coll="' + key + '" aria-expanded="' + o + '"><span>' + title + (n != null ? ' (' + n + ')' : '') +
@@ -1257,6 +1270,7 @@ function applySection() {
   refreshIrpg();
 
   dash = { irpg: '', village: '' }; detail = null;
+  $('kDate').value = today(); $('kInsp').value = '';
   showEditBar();
   renderDash();
   renderQueue();
@@ -1548,6 +1562,7 @@ function renderDash() {
 
   renderDetail(list, done);
   renderTrack('dSearch', 'dSearchRes');
+  renderKeys();
 }
 function recInfo(sec) {
   var recs = sec === 'ICS-I' ? data.ics1.concat(data.nc) : sec === 'ICS-II' ? data.ics2 : data.ics3;
@@ -1602,6 +1617,51 @@ function renderDetail(list, done) {
 }
 
 
+
+/* ---------- Interview Key lookup (ICS-II / ICS-III): Inspector + Date -> Family_ID + Interview_Key -> Survey Solutions server ---------- */
+var SERVER_BASE = 'https://icsserver.com/icsdata';   // + year + '/Interviews'  (e.g. icsdata2026)
+function keyOf(r) { return r ? String(r.key || r.interviewKey || r.interview_key || r.interview__key || r.ik || '').trim() : ''; }
+function dnorm(s) {
+  s = String(s || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+  var d = new Date(s);
+  return isNaN(d) ? s : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function renderKeys() {
+  var wrap = $('keyWrap'), on = cur === 'ICS-II' || cur === 'ICS-III';
+  wrap.classList.toggle('hidden', !on);
+  if (!on) return;
+  var recs = latestBy(cur === 'ICS-II' ? data.ics2 : data.ics3);
+  fillSelect($('kInsp'), uniqSorted(recs.map(function (r) { return r.inspector; })), 'ទាំងអស់ · All', $('kInsp').value);
+  var insp = $('kInsp').value, d = $('kDate').value, box = $('keyRes');
+  var m1 = {}; data.ics1.forEach(function (r) { m1[up(r.code)] = r; });
+  var names = {}; data.farmers.forEach(function (f) { names[up(f.code)] = [f.husEn || f.husKh, (f.wifeEn || f.wifeKh) && (f.wifeEn || f.wifeKh) !== 'Widower' ? (f.wifeEn || f.wifeKh) : ''].filter(Boolean).join(' / '); });
+  var hits = recs.filter(function (r) {
+    return (!insp || r.inspector === insp) && (!d || dnorm(r.date) === d);
+  }).sort(function (a, b) { return a.code.localeCompare(b.code, undefined, { numeric: true }); });
+  if (!hits.length) { box.innerHTML = '<div class="sr-note">រកមិនឃើញកំណត់ត្រា ' + cur + ' ក្នុង Inspector/Date នេះទេ។</div>'; box.classList.remove('hidden'); return; }
+  var missing = 0;
+  box.innerHTML = hits.slice(0, 80).map(function (r) {
+    var k = keyOf(m1[up(r.code)]) || keyOf(r);
+    if (!k) missing++;
+    return '<div class="sr st"><span class="n"><b>' + esc(r.code) + '</b> ' + esc(names[up(r.code)] || '') +
+      '<small>' + esc([r.inspector, r.date].filter(Boolean).join(' · ')) + '</small></span>' +
+      (k ? '<button type="button" class="keybtn" data-key="' + esc(k) + '" title="បើក Server">🔑 ' + esc(k) + '</button>' : '<span class="tag info">គ្មាន Key</span>') + '</div>';
+  }).join('') + (hits.length > 80 ? '<div class="sr-note">… និង ' + (hits.length - 80) + ' ទៀត — ជ្រើស Inspector/Date ឲ្យច្បាស់ជាងនេះ។</div>' : '') +
+    (missing === hits.length ? '<div class="sr-note">⚠ Sheet មិនទាន់ផ្ញើ interview__key មក app — ត្រូវបន្ថែមក្នុង Apps Script។</div>' : '');
+  box.classList.remove('hidden');
+}
+function openKey(key) {
+  window.open(SERVER_BASE + year + '/Interviews', '_blank', 'noopener');   // open first (inside the tap) so the pop-up is not blocked
+  var done = function () { toast('ចម្លង Key ' + key + ' រួចហើយ — Paste ក្នុងប្រអប់ Search របស់ Server'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, function () { toast('Key: ' + key); });
+  else { var t = document.createElement('textarea'); t.value = key; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Key: ' + key); } t.remove(); }
+}
+$('keyRes').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.keybtn') : null; if (b) openKey(b.dataset.key); });
+$('kInsp').onchange = renderKeys;
+$('kDate').onchange = renderKeys;
 
 /* ---------- track search: shows ICS-I / II / III status of a farmer ---------- */
 function mapBy(arr) { var m = {}; arr.forEach(function (r) { m[up(r.code)] = r; }); return m; }
