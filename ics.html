@@ -698,10 +698,11 @@ const store = {
 var apiUrl = API_URL || store.get('ics_api', '');
 var year = store.get('ics_year', YEARS[0]);
 if (YEARS.indexOf(year) < 0) year = YEARS[0];
-function emptyData() { return { farmers: [], inspectors: [], ics1: [], nc: [], ics2: [], ics3: [], land: [], plots: [], time: null }; }
+function emptyData() { return { farmers: [], inspectors: [], ics1: [], nc: [], ics2: [], ics3: [], land: [], plots: [], rej: {}, time: null }; }
 function loadData(y) {
   var d = store.get('ics_data_' + y, null) || (y === YEARS[0] ? store.get('ics_data', null) : null) || emptyData();
   ['farmers', 'inspectors', 'ics1', 'nc', 'ics2', 'ics3'].forEach(function (k) { if (!d[k]) d[k] = []; });
+  if (!d.rej || Array.isArray(d.rej)) d.rej = {};
   d.land = store.get('ics_land_' + y, []); d.plots = store.get('ics_plots_' + y, []);   // kept in separate keys (can be large)
   return d;
 }
@@ -1456,11 +1457,12 @@ async function sync(quiet) {
     var res = await fetch(apiUrl + (apiUrl.indexOf('?') < 0 ? '?' : '&') + 'action=sync&year=' + y + '&t=' + Date.now(), { redirect: 'follow' });
     var j = await res.json();
     if (!j.ok) throw new Error(j.error || 'Server error');
-    var fresh = { farmers: j.farmers || [], inspectors: j.inspectors || [], ics1: j.ics1 || [], nc: j.nc || [], ics2: j.ics2 || [], ics3: j.ics3 || [], land: j.land || [], plots: j.plots || [], time: j.time };
+    var fresh = { farmers: j.farmers || [], inspectors: j.inspectors || [], ics1: j.ics1 || [], nc: j.nc || [], ics2: j.ics2 || [], ics3: j.ics3 || [], land: j.land || [], plots: j.plots || [], rej: (j.rejected && !Array.isArray(j.rejected)) ? j.rejected : {}, time: j.time };
     store.set('ics_data_' + y, Object.assign({}, fresh, { land: [], plots: [] }));
     store.set('ics_land_' + y, fresh.land); store.set('ics_plots_' + y, fresh.plots);
     if (y === year) {
       data = fresh;
+      if (rejQ().length) flushRej();
       showSyncInfo();
       if (cur === 'FARMERS') renderFarmers(); else { fillInspectors(); refreshIrpg(); renderDash(); }
       if (!quiet) toast('ទាញទិន្នន័យថ្មីរួចហើយ ✓');
@@ -1652,7 +1654,55 @@ window.addEventListener('focus', rollDay);
 window.addEventListener('pageshow', rollDay);
 setInterval(rollDay, 60000);
 var kFilt = 'all';   // all | todo | done
-function rejMap() { return store.get('ics_rej', {}); }
+/* Rejected marks are shared through the Google Sheet (tab Rejected_Keys). Changes made on this device wait in ics_rej_q until they are sent. */
+function rejQ() { return store.get('ics_rej_q', []); }
+function rejMap() {
+  var m = {}, base = data.rej || {};
+  Object.keys(base).forEach(function (k) { m[k] = base[k]; });
+  rejQ().forEach(function (o) { if (o.value) m[o.key] = o.at; else delete m[o.key]; });
+  return m;
+}
+function fmtAt(a) {
+  var d = new Date(a); if (isNaN(d)) return '';
+  var z = function (n) { return ('0' + n).slice(-2); };
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+}
+var rejFlushing = false;
+async function flushRej() {
+  var q = rejQ();
+  if (!q.length || rejFlushing || !apiUrl || !navigator.onLine) return;
+  rejFlushing = true;
+  try {
+    var ys = {}; q.forEach(function (o) { var y = o.year || year; (ys[y] = ys[y] || []).push(o); });
+    var names = Object.keys(ys);
+    for (var i = 0; i < names.length; i++) {
+      var y = names[i], sent = ys[y];
+      var res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                      body: JSON.stringify({ action: 'reject', year: y, items: sent }), redirect: 'follow' });
+      var j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'Server error');
+      if (!j.rej) throw new Error('Apps Script មិនទាន់ update (Code.gs ចាស់)');
+      if (String(y) === String(year)) {   // keep the screen right until the next sync
+        data.rej = data.rej || {};
+        sent.forEach(function (o) { if (o.value) data.rej[o.key] = o.at; else delete data.rej[o.key]; });
+        store.set('ics_data_' + year, Object.assign({}, data, { land: [], plots: [] }));
+      }
+      store.set('ics_rej_q', rejQ().filter(function (o) {
+        return !sent.some(function (s) { return s.key === o.key && s.at === o.at && s.value === o.value; });
+      }));
+    }
+  } catch (e) { toast('ផ្ញើស្ថានភាព Reject មិនបាន: ' + (e.message || '')); }
+  rejFlushing = false;
+  if (cur === 'ICS-II' || cur === 'ICS-III') renderKeys();
+}
+(function () {   // marks made earlier on this device only -> send them to the shared Sheet
+  var old = store.get('ics_rej', null);
+  if (old && Object.keys(old).length) {
+    var q = rejQ();
+    Object.keys(old).forEach(function (k) { if (!q.some(function (o) { return o.key === k; })) q.push({ key: k, value: true, at: new Date().toISOString(), code: '', year: year }); });
+    store.set('ics_rej_q', q); store.set('ics_rej', {});
+  }
+})();
 function renderKeys() {
   var wrap = $('keyWrap'), on = cur === 'ICS-II' || cur === 'ICS-III';
   wrap.classList.toggle('hidden', !on);
@@ -1680,11 +1730,11 @@ function renderKeys() {
   if (!items.length) { box.innerHTML = '<div class="sr-note">រកមិនឃើញកំណត់ត្រា ' + cur + ' ក្នុង Inspector/Date នេះទេ — សូមជ្រើសថ្ងៃដែលមានខាងលើ។</div>'; box.classList.remove('hidden'); return; }
   var shown = items.filter(function (x) { var dn = !!(x.k && rej[x.k]); return kFilt === 'all' || (kFilt === 'done' ? dn : !dn); });
   box.innerHTML = shown.slice(0, 80).map(function (x) {
-    var r = x.r, k = x.k, dn = !!(k && rej[k]);
+    var r = x.r, k = x.k, dn = !!(k && rej[k]), wait = k && rejQ().some(function (o) { return o.key === k; });
     return '<div class="sr st"><span class="n"><b>' + esc(r.code) + '</b> ' + esc(names[up(r.code)] || '') +
-      '<small>' + esc([r.inspector, r.date].filter(Boolean).join(' · ')) + '</small></span>' +
+      '<small>' + esc([r.inspector, r.date].filter(Boolean).join(' · ')) + (dn ? ' · ✅ Rejected ' + esc(fmtAt(rej[k])) : '') + (wait ? ' · ⏳ កំពុងផ្ញើ' : '') + '</small></span>' +
       (k ? '<span class="kact"><button type="button" class="keybtn' + (dn ? ' dim' : '') + '" data-key="' + esc(k) + '" title="ចុចដើម្បីចម្លង">🔑 ' + esc(k) + '</button>' +
-        '<button type="button" class="keybtn alt' + (dn ? ' ok' : '') + '" data-rej="' + esc(k) + '" aria-pressed="' + dn + '">' + (dn ? '✅ Rejected' : '☐ Reject រួច?') + '</button></span>'
+        '<button type="button" class="keybtn alt' + (dn ? ' ok' : '') + '" data-rej="' + esc(k) + '" data-code="' + esc(r.code) + '" aria-pressed="' + dn + '">' + (dn ? '✅ Rejected' : '☐ Reject រួច?') + '</button></span>'
         : '<span class="tag info">គ្មាន Key</span>') + '</div>';
   }).join('') + (shown.length > 80 ? '<div class="sr-note">… និង ' + (shown.length - 80) + ' ទៀត — ជ្រើស Inspector/Date ឲ្យច្បាស់ជាងនេះ។</div>' : '') +
     (!shown.length ? '<div class="sr-note">គ្មានកំណត់ត្រាក្នុងតម្រងនេះទេ។</div>' : '') +
@@ -1702,7 +1752,12 @@ function openKey(key, btn) {   // copy the Interview Key (the supervisor pastes 
 $('keyDates').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-date]') : null; if (b) { kAuto = false; $('kDate').value = b.dataset.date; renderKeys(); } });
 $('keyRes').addEventListener('click', function (e) {
   var t = e.target.closest ? e.target.closest('[data-rej]') : null;
-  if (t) { var m = rejMap(); if (m[t.dataset.rej]) delete m[t.dataset.rej]; else m[t.dataset.rej] = today(); store.set('ics_rej', m); renderKeys(); return; }
+  if (t) {
+    var key = t.dataset.rej, val = !rejMap()[key];
+    var q = rejQ().filter(function (o) { return o.key !== key; });
+    q.push({ key: key, value: val, at: new Date().toISOString(), code: t.dataset.code || '', year: year });
+    store.set('ics_rej_q', q); renderKeys(); flushRej(); return;
+  }
   var b = e.target.closest ? e.target.closest('[data-key]') : null; if (b) openKey(b.dataset.key, b);
 });
 $('keyFilt').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-filt]') : null; if (b) { kFilt = b.dataset.filt; renderKeys(); } });
