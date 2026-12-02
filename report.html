@@ -288,7 +288,7 @@ function buildDoc(k){
   return RC.buildFieldDoc(fldData,fldOpts());
 }
 function fileBase(k){
-  var d=new Date().toISOString().slice(0,10);
+  var n=new Date(),d=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2);
   if(k==="ics"){
     var st=stages(),tag=(st.i&&st.ii&&st.iii)?"":"_"+[["ICS-I",st.i],["ICS-II",st.ii],["ICS-III",st.iii]].filter(function(x){return x[1]}).map(function(x){return x[0]}).join("_");
     return"ICS_Report_"+icsYear()+($("ii").value?"_"+$("ii").value:"")+tag+"_"+d;
