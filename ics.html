@@ -372,7 +372,7 @@ header select.yearsel:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);backgroun
       <select class="yearsel" id="yearSel" aria-label="Year"></select>
       <a class="iconbtn" id="sheetBtn" target="_blank" rel="noopener" title="Open Google Sheet" aria-label="Open Google Sheet"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></a>
       <button class="iconbtn" id="themeBtn" aria-label="Dark / light mode" title="Dark mode"></button>
-      <button class="iconbtn" id="syncBtn" title="Refresh farmers" aria-label="Refresh farmers"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+      <button class="iconbtn" id="syncBtn" title="Refresh app" aria-label="Refresh app"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
       <button class="iconbtn" id="cfgBtn" title="Settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
     </div>
   </div>
@@ -1265,7 +1265,7 @@ function applySection() {
   $('extraLabel').innerHTML = s.extraName + ' <em>*</em>';
 
   var st = sticky[cur] || {};
-  form = { date: st.date || today(), inspector: st.inspector || '', irpg: st.irpg || '', village: st.village || '',
+  form = { date: today(), inspector: st.inspector || '', irpg: st.irpg || '', village: st.village || '',
            code: '', farmer: null, status: '', compliance: '', extra: '', note: '', thresh: { code: '', plots: {} } };
   $('fDate').value = form.date;
   $('fSearch').value = ''; $('dSearch').value = '';
@@ -1279,6 +1279,7 @@ function applySection() {
   refreshIrpg();
 
   dash = { irpg: '', village: '' }; detail = null;
+  dateAuto = true; kAuto = true; lastDay = today();
   $('kDate').value = today(); $('kInsp').value = '';
   showEditBar();
   renderDash();
@@ -1350,7 +1351,7 @@ function editQueued(id) {
   form.editId = id;
   form.date = q.date; form.inspector = q.inspector; form.irpg = q.irpg; form.village = q.village;
   form.compliance = q.compliance || ''; form.extra = q.extra || ''; form.note = q.note || ''; form.status = q.status || '';
-  $('fDate').value = q.date || today();
+  $('fDate').value = q.date || today(); dateAuto = false;
   $('fInspector').value = q.inspector || '';
   $('fNote').value = q.note || '';
   if (cur === 'ICS-I') $('fStatus').value = q.status || '';
@@ -1637,6 +1638,19 @@ function dnorm(s) {
   var d = new Date(s);
   return isNaN(d) ? s : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
+/* dates follow the real day: every form opens on today's date and moves on at midnight unless the inspector picked a date by hand */
+var dateAuto = true, kAuto = true, lastDay = today();
+function rollDay() {
+  var t = today(); if (t === lastDay) return;
+  lastDay = t;
+  if (cur === 'FARMERS') return;
+  if (dateAuto && !form.editId) { form.date = t; $('fDate').value = t; }
+  if (kAuto) { $('kDate').value = t; renderKeys(); }
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) rollDay(); });
+window.addEventListener('focus', rollDay);
+window.addEventListener('pageshow', rollDay);
+setInterval(rollDay, 60000);
 var kFilt = 'all';   // all | todo | done
 function rejMap() { return store.get('ics_rej', {}); }
 function renderKeys() {
@@ -1685,7 +1699,7 @@ function openKey(key, btn) {   // copy the Interview Key (the supervisor pastes 
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, function () { toast('Key: ' + key); });
   else { var t = document.createElement('textarea'); t.value = key; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Key: ' + key); } t.remove(); }
 }
-$('keyDates').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-date]') : null; if (b) { $('kDate').value = b.dataset.date; renderKeys(); } });
+$('keyDates').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-date]') : null; if (b) { kAuto = false; $('kDate').value = b.dataset.date; renderKeys(); } });
 $('keyRes').addEventListener('click', function (e) {
   var t = e.target.closest ? e.target.closest('[data-rej]') : null;
   if (t) { var m = rejMap(); if (m[t.dataset.rej]) delete m[t.dataset.rej]; else m[t.dataset.rej] = today(); store.set('ics_rej', m); renderKeys(); return; }
@@ -1693,7 +1707,7 @@ $('keyRes').addEventListener('click', function (e) {
 });
 $('keyFilt').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-filt]') : null; if (b) { kFilt = b.dataset.filt; renderKeys(); } });
 $('kInsp').onchange = renderKeys;
-$('kDate').onchange = renderKeys;
+$('kDate').onchange = function () { kAuto = false; renderKeys(); };
 
 /* ---------- track search: shows ICS-I / II / III status of a farmer ---------- */
 function mapBy(arr) { var m = {}; arr.forEach(function (r) { m[up(r.code)] = r; }); return m; }
@@ -2060,7 +2074,7 @@ function saveReg() {
 document.querySelectorAll('.tab').forEach(function (t) {
   t.onclick = function () { if (cur === t.dataset.sec) return; cur = t.dataset.sec; store.set('ics_sec', cur); applySection(); window.scrollTo(0, 0); };
 });
-$('fDate').onchange = function () { form.date = this.value; rememberSticky(); };
+$('fDate').onchange = function () { dateAuto = false; form.date = this.value; rememberSticky(); };
 $('fInspector').onfocus = function () { inspTyped = false; this.select(); showInsp(); };
 $('fInspector').oninput = function () { inspTyped = true; showInsp(); };
 $('fInspector').onblur = function () { setTimeout(commitInsp, 250); };
@@ -2180,7 +2194,21 @@ $('regSave').onclick = saveReg;
 
 $('saveBtn').onclick = saveOffline;
 $('submitBtn').onclick = submitQueue;
-$('syncBtn').onclick = function () { sync(false); };
+/* Refresh button: reload the whole app (newest files + newest data), no need to close and reopen it */
+var refreshing = false;
+async function refreshApp() {
+  if (refreshing) return;
+  if (!navigator.onLine) { toast('គ្មានអ៊ីនធឺណិត — មិនអាច Refresh app បានទេ'); return; }
+  if ((form.code || form.compliance || form.extra || form.note) && !confirm('ទម្រង់មានទិន្នន័យមិនទាន់រក្សាទុក។ Refresh ដែរឬទេ?\n(ទិន្នន័យក្នុង "រង់ចាំផ្ញើ" មិនបាត់ទេ)')) return;
+  refreshing = true; $('syncBtn').style.opacity = .5; toast('កំពុង Refresh app…');
+  var wait = function (p) { return Promise.race([Promise.resolve(p).catch(function () {}), new Promise(function (r) { setTimeout(r, 4000); })]); };
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+    await wait(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.update(); })); }));
+  }
+  if (window.caches) await wait(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+  location.reload();   // the page re-downloads its files and then syncs the latest data on start
+}
+$('syncBtn').onclick = refreshApp;
 $('cfgBtn').onclick = setApi;
 $('themeBtn').onclick = function () { theme = theme === 'dark' ? 'light' : 'dark'; store.set('ics_theme', theme); applyTheme(); };
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
