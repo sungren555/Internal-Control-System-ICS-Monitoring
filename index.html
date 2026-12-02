@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- No orientation lock here: rotation is controlled by manifest.json ("orientation":"any") -->
 <title>Field Hub · ICS Monitoring &amp; Field Work Minute</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#256b30" id="themeColor">
@@ -15,7 +16,7 @@
 html,body{height:100%;margin:0;background:var(--bar);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Khmer",sans-serif;-webkit-tap-highlight-color:transparent}
 html{overflow:hidden;overscroll-behavior:none}
 /* position:fixed + inset:0 fills the real visible screen (100vh is taller than the screen while the browser bars are showing, which pushed the menu off-screen) */
-body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .stage{flex:1;min-height:0;position:relative;background:var(--bar)}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bar)}
 .stage iframe.on{display:block}
@@ -33,6 +34,13 @@ nav button[data-app=ics].on{background:var(--icsbg)}
 nav button[data-app=fld].on{background:var(--fldbg)}
 nav button[data-app=rep].on{background:var(--repbg)}
 nav button[data-app=rice].on{background:var(--ricebg)}
+/* Landscape on phones / short screens: compact menu so the app keeps most of the height */
+@media (orientation:landscape) and (max-height:520px){
+  nav button{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:4px 6px}
+  nav button .ic{font-size:18px}
+  nav button small{display:none}
+  nav button b{font-size:13px}
+}
 nav button:focus-visible{outline:3px solid var(--c);outline-offset:-3px}
 </style>
 </head>
