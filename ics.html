@@ -559,7 +559,7 @@ header select.yearsel:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);backgroun
     <div id="keyWrap" class="hidden">
       <button type="button" class="coll" data-coll="sk" aria-expanded="false"><span>🔑 Interview Key · Reject តាម Server</span><span class="chev">▸</span></button>
       <div class="collbody hidden">
-        <label class="srch-l"><small>ស្វែងរកតាម Inspector + Date → ចុច Key ដើម្បីបើក Server (Key ត្រូវបានចម្លងស្វ័យប្រវត្តិ)</small></label>
+        <label class="srch-l"><small>ស្វែងរកតាម Inspector + Date → ចុច Key ដើម្បីចម្លងស្វ័យប្រវត្តិ រួច Paste ក្នុង Search របស់ Server</small></label>
         <div class="row">
           <div><label for="kInsp">Inspector</label><select id="kInsp"></select></div>
           <div><label for="kDate">Date</label><input type="date" id="kDate"></div>
@@ -1619,7 +1619,6 @@ function renderDetail(list, done) {
 
 
 /* ---------- Interview Key lookup (ICS-II / ICS-III): Inspector + Date -> Family_ID + Interview_Key -> Survey Solutions server ---------- */
-var SERVER_BASE = 'https://icsserver.com/icsdata';   // + year + '/Interviews'  (e.g. icsdata2026)
 function keyOf(r) { return r ? String(r.key || r.interviewKey || r.interview_key || r.interview__key || r.ik || '').trim() : ''; }
 function dnorm(s) {
   s = String(s || '').trim();
@@ -1648,18 +1647,20 @@ function renderKeys() {
     if (!k) missing++;
     return '<div class="sr st"><span class="n"><b>' + esc(r.code) + '</b> ' + esc(names[up(r.code)] || '') +
       '<small>' + esc([r.inspector, r.date].filter(Boolean).join(' · ')) + '</small></span>' +
-      (k ? '<button type="button" class="keybtn" data-key="' + esc(k) + '" title="បើក Server">🔑 ' + esc(k) + '</button>' : '<span class="tag info">គ្មាន Key</span>') + '</div>';
+      (k ? '<button type="button" class="keybtn" data-key="' + esc(k) + '" title="ចុចដើម្បីចម្លង">🔑 ' + esc(k) + '</button>' : '<span class="tag info">គ្មាន Key</span>') + '</div>';
   }).join('') + (hits.length > 80 ? '<div class="sr-note">… និង ' + (hits.length - 80) + ' ទៀត — ជ្រើស Inspector/Date ឲ្យច្បាស់ជាងនេះ។</div>' : '') +
     (missing === hits.length ? '<div class="sr-note">⚠ Sheet មិនទាន់ផ្ញើ interview__key មក app — ត្រូវបន្ថែមក្នុង Apps Script។</div>' : '');
   box.classList.remove('hidden');
 }
-function openKey(key) {
-  window.open(SERVER_BASE + year + '/Interviews', '_blank', 'noopener');   // open first (inside the tap) so the pop-up is not blocked
-  var done = function () { toast('ចម្លង Key ' + key + ' រួចហើយ — Paste ក្នុងប្រអប់ Search របស់ Server'); };
+function openKey(key, btn) {   // copy the Interview Key (the supervisor pastes it into the Search box on the server)
+  var done = function () {
+    toast('ចម្លង Key ' + key + ' រួចហើយ ✓ — Paste (Ctrl+V) ក្នុង Search របស់ Server');
+    if (btn) { var old = btn.getAttribute('data-label') || btn.textContent; btn.setAttribute('data-label', old); btn.textContent = '✓ ចម្លងរួច ' + key; setTimeout(function () { btn.textContent = old; }, 1800); }
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, function () { toast('Key: ' + key); });
   else { var t = document.createElement('textarea'); t.value = key; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Key: ' + key); } t.remove(); }
 }
-$('keyRes').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.keybtn') : null; if (b) openKey(b.dataset.key); });
+$('keyRes').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.keybtn') : null; if (b) openKey(b.dataset.key, b); });
 $('kInsp').onchange = renderKeys;
 $('kDate').onchange = renderKeys;
 
