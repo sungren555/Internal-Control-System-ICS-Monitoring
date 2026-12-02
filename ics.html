@@ -194,6 +194,13 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .sr .tag{margin:0;white-space:nowrap;flex:none}
 .sr-note{padding:10px 12px;font-size:14px;color:var(--guide)}
 .keybtn{flex:none;border:0;border-radius:99px;background:var(--c);color:#fff;font:inherit;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.keybtn.alt{background:var(--c-soft);color:var(--ct);border:1px solid var(--c-line)}
+.kact{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.keybtn.dim{opacity:.55}
+.keybtn.alt.ok{background:var(--yes);color:#fff;border-color:transparent}
+.keybtn.alt.on{background:var(--c);color:#fff}
+.kdates{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kdates .keybtn{min-height:34px;padding:4px 12px;font-size:13px}
 .keybtn:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .sr.st{cursor:default;display:block}
 .sr.st:hover{background:transparent}
@@ -564,6 +571,8 @@ header select.yearsel:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);backgroun
           <div><label for="kInsp">Inspector</label><select id="kInsp"></select></div>
           <div><label for="kDate">Date</label><input type="date" id="kDate"></div>
         </div>
+        <div class="kdates" id="keyDates"></div>
+        <div class="kdates" id="keyFilt"></div>
         <div class="sres hidden" id="keyRes"></div>
       </div>
     </div>
@@ -1628,28 +1637,44 @@ function dnorm(s) {
   var d = new Date(s);
   return isNaN(d) ? s : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
+var kFilt = 'all';   // all | todo | done
+function rejMap() { return store.get('ics_rej', {}); }
 function renderKeys() {
   var wrap = $('keyWrap'), on = cur === 'ICS-II' || cur === 'ICS-III';
   wrap.classList.toggle('hidden', !on);
   if (!on) return;
   var recs = latestBy(cur === 'ICS-II' ? data.ics2 : data.ics3);
   fillSelect($('kInsp'), uniqSorted(recs.map(function (r) { return r.inspector; })), 'ទាំងអស់ · All', $('kInsp').value);
-  var insp = $('kInsp').value, d = $('kDate').value, box = $('keyRes');
+  var insp = $('kInsp').value, d = $('kDate').value, box = $('keyRes'), rej = rejMap();
   var m1 = {}; data.ics1.forEach(function (r) { m1[up(r.code)] = r; });
   var names = {}; data.farmers.forEach(function (f) { names[up(f.code)] = [f.husEn || f.husKh, (f.wifeEn || f.wifeKh) && (f.wifeEn || f.wifeKh) !== 'Widower' ? (f.wifeEn || f.wifeKh) : ''].filter(Boolean).join(' / '); });
+  // dates that this inspector really has records for (the Date field is the inspection date typed in the form, not the day it was submitted)
+  var dc = {};
+  recs.filter(function (r) { return !insp || r.inspector === insp; }).forEach(function (r) { var k = dnorm(r.date); if (k) dc[k] = (dc[k] || 0) + 1; });
+  var dks = Object.keys(dc).sort().reverse().slice(0, 12);
+  $('keyDates').innerHTML = dks.length ? '<button type="button" class="keybtn alt' + (!d ? ' on' : '') + '" data-date="">ទាំងអស់ All</button>' + dks.map(function (k) {
+    return '<button type="button" class="keybtn alt' + (k === d ? ' on' : '') + '" data-date="' + esc(k) + '">' + esc(k) + ' (' + dc[k] + ')</button>';
+  }).join('') : '';
   var hits = recs.filter(function (r) {
     return (!insp || r.inspector === insp) && (!d || dnorm(r.date) === d);
   }).sort(function (a, b) { return a.code.localeCompare(b.code, undefined, { numeric: true }); });
-  if (!hits.length) { box.innerHTML = '<div class="sr-note">រកមិនឃើញកំណត់ត្រា ' + cur + ' ក្នុង Inspector/Date នេះទេ។</div>'; box.classList.remove('hidden'); return; }
-  var missing = 0;
-  box.innerHTML = hits.slice(0, 80).map(function (r) {
-    var k = keyOf(m1[up(r.code)]) || keyOf(r);
-    if (!k) missing++;
+  var items = hits.map(function (r) { return { r: r, k: keyOf(m1[up(r.code)]) || keyOf(r) }; });
+  var nDone = items.filter(function (x) { return x.k && rej[x.k]; }).length, nKey = items.filter(function (x) { return x.k; }).length;
+  $('keyFilt').innerHTML = items.length ? [['all', 'ទាំងអស់ (' + items.length + ')'], ['todo', '⏳ មិនទាន់ Reject (' + (items.length - nDone) + ')'], ['done', '✅ Rejected (' + nDone + ')']].map(function (o) {
+    return '<button type="button" class="keybtn alt' + (kFilt === o[0] ? ' on' : '') + '" data-filt="' + o[0] + '">' + o[1] + '</button>';
+  }).join('') : '';
+  if (!items.length) { box.innerHTML = '<div class="sr-note">រកមិនឃើញកំណត់ត្រា ' + cur + ' ក្នុង Inspector/Date នេះទេ — សូមជ្រើសថ្ងៃដែលមានខាងលើ។</div>'; box.classList.remove('hidden'); return; }
+  var shown = items.filter(function (x) { var dn = !!(x.k && rej[x.k]); return kFilt === 'all' || (kFilt === 'done' ? dn : !dn); });
+  box.innerHTML = shown.slice(0, 80).map(function (x) {
+    var r = x.r, k = x.k, dn = !!(k && rej[k]);
     return '<div class="sr st"><span class="n"><b>' + esc(r.code) + '</b> ' + esc(names[up(r.code)] || '') +
       '<small>' + esc([r.inspector, r.date].filter(Boolean).join(' · ')) + '</small></span>' +
-      (k ? '<button type="button" class="keybtn" data-key="' + esc(k) + '" title="ចុចដើម្បីចម្លង">🔑 ' + esc(k) + '</button>' : '<span class="tag info">គ្មាន Key</span>') + '</div>';
-  }).join('') + (hits.length > 80 ? '<div class="sr-note">… និង ' + (hits.length - 80) + ' ទៀត — ជ្រើស Inspector/Date ឲ្យច្បាស់ជាងនេះ។</div>' : '') +
-    (missing === hits.length ? '<div class="sr-note">⚠ Sheet មិនទាន់ផ្ញើ interview__key មក app — ត្រូវបន្ថែមក្នុង Apps Script។</div>' : '');
+      (k ? '<span class="kact"><button type="button" class="keybtn' + (dn ? ' dim' : '') + '" data-key="' + esc(k) + '" title="ចុចដើម្បីចម្លង">🔑 ' + esc(k) + '</button>' +
+        '<button type="button" class="keybtn alt' + (dn ? ' ok' : '') + '" data-rej="' + esc(k) + '" aria-pressed="' + dn + '">' + (dn ? '✅ Rejected' : '☐ Reject រួច?') + '</button></span>'
+        : '<span class="tag info">គ្មាន Key</span>') + '</div>';
+  }).join('') + (shown.length > 80 ? '<div class="sr-note">… និង ' + (shown.length - 80) + ' ទៀត — ជ្រើស Inspector/Date ឲ្យច្បាស់ជាងនេះ។</div>' : '') +
+    (!shown.length ? '<div class="sr-note">គ្មានកំណត់ត្រាក្នុងតម្រងនេះទេ។</div>' : '') +
+    (nKey === 0 ? '<div class="sr-note">⚠ Sheet មិនទាន់ផ្ញើ interview__key មក app — ត្រូវបន្ថែមក្នុង Apps Script។</div>' : '');
   box.classList.remove('hidden');
 }
 function openKey(key, btn) {   // copy the Interview Key (the supervisor pastes it into the Search box on the server)
@@ -1660,7 +1685,13 @@ function openKey(key, btn) {   // copy the Interview Key (the supervisor pastes 
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, function () { toast('Key: ' + key); });
   else { var t = document.createElement('textarea'); t.value = key; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Key: ' + key); } t.remove(); }
 }
-$('keyRes').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.keybtn') : null; if (b) openKey(b.dataset.key, b); });
+$('keyDates').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-date]') : null; if (b) { $('kDate').value = b.dataset.date; renderKeys(); } });
+$('keyRes').addEventListener('click', function (e) {
+  var t = e.target.closest ? e.target.closest('[data-rej]') : null;
+  if (t) { var m = rejMap(); if (m[t.dataset.rej]) delete m[t.dataset.rej]; else m[t.dataset.rej] = today(); store.set('ics_rej', m); renderKeys(); return; }
+  var b = e.target.closest ? e.target.closest('[data-key]') : null; if (b) openKey(b.dataset.key, b);
+});
+$('keyFilt').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-filt]') : null; if (b) { kFilt = b.dataset.filt; renderKeys(); } });
 $('kInsp').onchange = renderKeys;
 $('kDate').onchange = renderKeys;
 
