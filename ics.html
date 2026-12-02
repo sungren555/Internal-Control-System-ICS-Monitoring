@@ -196,7 +196,19 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .keybtn{flex:none;border:0;border-radius:99px;background:var(--c);color:#fff;font:inherit;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .keybtn.alt{background:var(--c-soft);color:var(--ct);border:1px solid var(--c-line)}
 .kact{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
-.keybtn.dim{opacity:.55}
+.keyrow{padding:12px 14px;border-bottom:1px solid var(--line2)}
+.keyrow:last-child{border-bottom:0}
+.keyrow .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.keyrow .fid{font-size:19px;font-weight:800;color:var(--ct);letter-spacing:.3px}
+.keyrow .nm{font-size:16px;font-weight:600;color:var(--ink)}
+.keyrow small{display:block;color:var(--guide);font-size:13.5px;margin-top:2px}
+.keyrow .act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.keynum{flex:1 1 190px;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--field);border:1.5px solid var(--ib);border-radius:12px;color:var(--ink);font:inherit;font-weight:800;font-size:21px;letter-spacing:1.5px;font-variant-numeric:tabular-nums;padding:8px 12px;min-height:50px;cursor:pointer;white-space:nowrap}
+.keynum i{font-style:normal;font-size:15px;opacity:.6}
+.keynum:active{background:var(--c-soft)}
+.keynum:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.keyrow.isrej{border-left:5px solid var(--yes);padding-left:9px}
+.keyrow .keybtn.alt{flex:none}
 .keybtn.alt.ok{background:var(--yes);color:#fff;border-color:transparent}
 .keybtn.alt.on{background:var(--c);color:#fff}
 .kdates{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -1457,12 +1469,12 @@ async function sync(quiet) {
     var res = await fetch(apiUrl + (apiUrl.indexOf('?') < 0 ? '?' : '&') + 'action=sync&year=' + y + '&t=' + Date.now(), { redirect: 'follow' });
     var j = await res.json();
     if (!j.ok) throw new Error(j.error || 'Server error');
-    var fresh = { farmers: j.farmers || [], inspectors: j.inspectors || [], ics1: j.ics1 || [], nc: j.nc || [], ics2: j.ics2 || [], ics3: j.ics3 || [], land: j.land || [], plots: j.plots || [], rej: (j.rejected && !Array.isArray(j.rejected)) ? j.rejected : {}, time: j.time };
+    var fresh = { farmers: j.farmers || [], inspectors: j.inspectors || [], ics1: j.ics1 || [], nc: j.nc || [], ics2: j.ics2 || [], ics3: j.ics3 || [], land: j.land || [], plots: j.plots || [], rej: normRej(j.rejected), time: j.time };
     store.set('ics_data_' + y, Object.assign({}, fresh, { land: [], plots: [] }));
     store.set('ics_land_' + y, fresh.land); store.set('ics_plots_' + y, fresh.plots);
     if (y === year) {
       data = fresh;
-      if (rejQ().length) flushRej();
+      backfillRej(); if (rejQ().length) flushRej();
       showSyncInfo();
       if (cur === 'FARMERS') renderFarmers(); else { fillInspectors(); refreshIrpg(); renderDash(); }
       if (!quiet) toast('ទាញទិន្នន័យថ្មីរួចហើយ ✓');
@@ -1656,16 +1668,32 @@ setInterval(rollDay, 60000);
 var kFilt = 'all';   // all | todo | done
 /* Rejected marks are shared through the Google Sheet (tab Rejected_Keys). Changes made on this device wait in ics_rej_q until they are sent. */
 function rejQ() { return store.get('ics_rej_q', []); }
+function rejObj(v) { return (v && typeof v === 'object') ? v : { at: String(v || '') }; }
+function normRej(r) { var o = {}; if (r && !Array.isArray(r)) Object.keys(r).forEach(function (k) { o[k] = rejObj(r[k]); }); return o; }
 function rejMap() {
   var m = {}, base = data.rej || {};
-  Object.keys(base).forEach(function (k) { m[k] = base[k]; });
-  rejQ().forEach(function (o) { if (o.value) m[o.key] = o.at; else delete m[o.key]; });
+  Object.keys(base).forEach(function (k) { m[k] = rejObj(base[k]); });
+  rejQ().forEach(function (o) { if (o.value) m[o.key] = { at: o.at, code: o.code || '', insp: o.insp || '' }; else delete m[o.key]; });
   return m;
 }
 function fmtAt(a) {
   var d = new Date(a); if (isNaN(d)) return '';
   var z = function (n) { return ('0' + n).slice(-2); };
   return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+}
+/* Rejected rows that have no Family_ID / Inspector yet (marked before those columns existed): fill them from the sheet data */
+function backfillRej() {
+  var base = data.rej || {}, q = rejQ(), add = false;
+  var keyCode = {}; data.ics1.forEach(function (r) { var k = keyOf(r); if (k) keyCode[k] = r.code; });
+  var lastInsp = {};
+  data.ics2.concat(data.ics3).forEach(function (r) { var c = up(r.code), p = lastInsp[c]; if (!p || dnorm(r.date) >= dnorm(p.date)) lastInsp[c] = r; });
+  Object.keys(base).forEach(function (k) {
+    var o = rejObj(base[k]);
+    if ((o.code && o.insp) || q.some(function (x) { return x.key === k; })) return;
+    var code = o.code || keyCode[k] || '', ir = code ? lastInsp[up(code)] : null, insp = o.insp || (ir ? ir.inspector : '');
+    if ((code && code !== o.code) || (insp && insp !== o.insp)) { q.push({ key: k, value: true, at: o.at, code: code, insp: insp, year: year }); add = true; }
+  });
+  if (add) store.set('ics_rej_q', q);
 }
 var rejFlushing = false;
 async function flushRej() {
@@ -1684,7 +1712,7 @@ async function flushRej() {
       if (!j.rej) throw new Error('Apps Script មិនទាន់ update (Code.gs ចាស់)');
       if (String(y) === String(year)) {   // keep the screen right until the next sync
         data.rej = data.rej || {};
-        sent.forEach(function (o) { if (o.value) data.rej[o.key] = o.at; else delete data.rej[o.key]; });
+        sent.forEach(function (o) { if (o.value) data.rej[o.key] = { at: o.at, code: o.code || '', insp: o.insp || '' }; else delete data.rej[o.key]; });
         store.set('ics_data_' + year, Object.assign({}, data, { land: [], plots: [] }));
       }
       store.set('ics_rej_q', rejQ().filter(function (o) {
@@ -1731,11 +1759,11 @@ function renderKeys() {
   var shown = items.filter(function (x) { var dn = !!(x.k && rej[x.k]); return kFilt === 'all' || (kFilt === 'done' ? dn : !dn); });
   box.innerHTML = shown.slice(0, 80).map(function (x) {
     var r = x.r, k = x.k, dn = !!(k && rej[k]), wait = k && rejQ().some(function (o) { return o.key === k; });
-    return '<div class="sr st"><span class="n"><b>' + esc(r.code) + '</b> ' + esc(names[up(r.code)] || '') +
-      '<small>' + esc([r.inspector, r.date].filter(Boolean).join(' · ')) + (dn ? ' · ✅ Rejected ' + esc(fmtAt(rej[k])) : '') + (wait ? ' · ⏳ កំពុងផ្ញើ' : '') + '</small></span>' +
-      (k ? '<span class="kact"><button type="button" class="keybtn' + (dn ? ' dim' : '') + '" data-key="' + esc(k) + '" title="ចុចដើម្បីចម្លង">🔑 ' + esc(k) + '</button>' +
-        '<button type="button" class="keybtn alt' + (dn ? ' ok' : '') + '" data-rej="' + esc(k) + '" data-code="' + esc(r.code) + '" aria-pressed="' + dn + '">' + (dn ? '✅ Rejected' : '☐ Reject រួច?') + '</button></span>'
-        : '<span class="tag info">គ្មាន Key</span>') + '</div>';
+    return '<div class="keyrow' + (dn ? ' isrej' : '') + '"><div class="top"><span class="fid">' + esc(r.code) + '</span><span class="nm">' + esc(names[up(r.code)] || '') + '</span></div>' +
+      '<small>' + esc([r.inspector, r.date].filter(Boolean).join(' · ')) + (dn ? ' · ✅ Rejected ' + esc(fmtAt(rej[k].at)) : '') + (wait ? ' · ⏳ កំពុងផ្ញើ' : '') + '</small>' +
+      (k ? '<div class="act"><button type="button" class="keynum" data-key="' + esc(k) + '" title="ចុចដើម្បីចម្លង"><i>📋</i>' + esc(k) + '</button>' +
+        '<button type="button" class="keybtn alt' + (dn ? ' ok' : '') + '" data-rej="' + esc(k) + '" data-code="' + esc(r.code) + '" data-insp="' + esc(r.inspector || '') + '" aria-pressed="' + dn + '">' + (dn ? '✅ Rejected' : '☐ Reject រួច?') + '</button></div>'
+        : '<div class="act"><span class="tag info" style="margin:0">គ្មាន Key</span></div>') + '</div>';
   }).join('') + (shown.length > 80 ? '<div class="sr-note">… និង ' + (shown.length - 80) + ' ទៀត — ជ្រើស Inspector/Date ឲ្យច្បាស់ជាងនេះ។</div>' : '') +
     (!shown.length ? '<div class="sr-note">គ្មានកំណត់ត្រាក្នុងតម្រងនេះទេ។</div>' : '') +
     (nKey === 0 ? '<div class="sr-note">⚠ Sheet មិនទាន់ផ្ញើ interview__key មក app — ត្រូវបន្ថែមក្នុង Apps Script។</div>' : '');
@@ -1744,7 +1772,7 @@ function renderKeys() {
 function openKey(key, btn) {   // copy the Interview Key (the supervisor pastes it into the Search box on the server)
   var done = function () {
     toast('ចម្លង Key ' + key + ' រួចហើយ ✓ — Paste (Ctrl+V) ក្នុង Search របស់ Server');
-    if (btn) { var old = btn.getAttribute('data-label') || btn.textContent; btn.setAttribute('data-label', old); btn.textContent = '✓ ចម្លងរួច ' + key; setTimeout(function () { btn.textContent = old; }, 1800); }
+    if (btn) { var old = btn.getAttribute('data-label') || btn.innerHTML; btn.setAttribute('data-label', old); btn.innerHTML = '<i>✓</i>ចម្លងរួច'; setTimeout(function () { btn.innerHTML = old; }, 1500); }
   };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, function () { toast('Key: ' + key); });
   else { var t = document.createElement('textarea'); t.value = key; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Key: ' + key); } t.remove(); }
@@ -1755,7 +1783,7 @@ $('keyRes').addEventListener('click', function (e) {
   if (t) {
     var key = t.dataset.rej, val = !rejMap()[key];
     var q = rejQ().filter(function (o) { return o.key !== key; });
-    q.push({ key: key, value: val, at: new Date().toISOString(), code: t.dataset.code || '', year: year });
+    q.push({ key: key, value: val, at: new Date().toISOString(), code: t.dataset.code || '', insp: t.dataset.insp || '', year: year });
     store.set('ics_rej_q', q); renderKeys(); flushRej(); return;
   }
   var b = e.target.closest ? e.target.closest('[data-key]') : null; if (b) openKey(b.dataset.key, b);
