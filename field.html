@@ -376,7 +376,7 @@ function showEdit(){
     $("saveDraft").textContent="Save ការកែប្រែ"}
   else{b.hidden=true;b.innerHTML="";$("saveDraft").textContent="Save ទុកសិន"}
 }
-function clearForm(){["loc","tot","wom","note","prob","sol"].forEach(function(i){$(i).value=""});$("irpg").value="";fillVil();$("actNew").value="";$("act").value=$("cat").value==="__new"?"__new":"";syncNew();$("date").value=today()}
+function clearForm(){["loc","tot","wom","note","prob","sol"].forEach(function(i){$(i).value=""});$("irpg").value="";fillVil();$("actNew").value="";$("act").value=$("cat").value==="__new"?"__new":"";syncNew();$("date").value=today();dateAuto=true}
 function renderDrafts(){
   var a=getDrafts(),w=$("draftWrap");
   w.hidden=!a.length;
@@ -410,7 +410,7 @@ function loadDraft(id){
   $("cat").value=isNewCat?"__new":(ci>-1?String(ci):"");$("catNew").value=isNewCat?d.category:"";fillActs();
   var known=ci>-1&&cats[ci].items.indexOf(d.activity)>-1,isNewAct=!!d.activity&&!known;
   $("act").value=isNewAct?"__new":(d.activity||"");$("actNew").value=isNewAct?d.activity:"";syncNew();
-  $("date").value=d.date||today();setLoc(d.irpg,d.location||"");
+  $("date").value=d.date||today();dateAuto=!d.date;setLoc(d.irpg,d.location||"");
   $("tot").value=d.total||"";$("wom").value=d.women||"";$("note").value=d.notes||"";$("prob").value=d.problem||"";$("sol").value=d.solution||"";
   editId=id;showEdit();loadMine();
   say("បានបើកសេចក្ដីព្រាង។ កែរួចអាច Save ឬ Submit បាន។","ok");
@@ -592,6 +592,10 @@ themeIcon();
 (function(){var o=ls("fl_vorg")||ls("fl_org")||"RP";var r=document.querySelector("input[name=rorg][value="+o+"]");if(r)r.checked=true})();
 updSheetLink();
 $("date").value=today();
+/* date follows the real day: opens on today and moves on at midnight unless it was picked by hand */
+var dateAuto=true,lastDay=today();$("date").addEventListener("change",function(){dateAuto=false});
+function rollDay(){var t=today();if(t!==lastDay){lastDay=t;if(dateAuto)$("date").value=t}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)rollDay()});window.addEventListener("focus",rollDay);window.addEventListener("pageshow",rollDay);setInterval(rollDay,60000);
 fillIrpg();
 loadConfig();
 renderDrafts();
