@@ -1324,10 +1324,19 @@ function saveOffline() {
   if (miss.length) { toast('សូមបំពេញ: ' + miss.join(', ')); return; }
 
   var editing = f.editId ? queue.filter(function (x) { return x.id === f.editId; })[0] : null;
-  if (!(editing && up(editing.code) === up(f.farmer.code)) && doneSet(cur).has(up(f.farmer.code)) &&
-      !confirm('Family_ID ' + f.farmer.code + ' ត្រូវបានកត់ត្រារួចហើយ។ រក្សាទុកម្តងទៀត?')) return;
-
   var thr = cur === 'ICS-II' ? threshPayload() : [];
+  if (!(editing && up(editing.code) === up(f.farmer.code)) && doneSet(cur).has(up(f.farmer.code))) {
+    var cd = up(f.farmer.code), onlyNC = cur === 'ICS-I' && data.nc.some(function (r) { return up(r.code) === cd; }) &&
+      !data.ics1.some(function (r) { return up(r.code) === cd; }) && !queue.some(function (q) { return q.section === cur && q.year === year && up(q.code) === cd; });
+    if (cur === 'ICS-II' && thr.length) {
+      // ICS-II already recorded: only the threshing record is added / updated, no second ICS-II row
+      if (!confirm('Family_ID ' + f.farmer.code + ' ត្រូវបានកត់ត្រា ICS-II រួចហើយ។\nនឹងបន្ថែម/កែតែកំណត់ត្រាបោក (Plot) ប៉ុណ្ណោះ មិនបន្ថែមជួរ ICS-II ថ្មីទេ។ បន្ត?')) return;
+    } else if (!onlyNC) {
+      alert('Family_ID ' + f.farmer.code + ' ត្រូវបានកត់ត្រារួចហើយ — មិនអាចរក្សាទុកស្ទួនបានទេ។' + (cur === 'ICS-II' ? '\nបើចង់បន្ថែមកំណត់ត្រាបោក សូមបញ្ចូលបរិមាណក្នុង Plot ជាមុន។' : '\nបើត្រូវកែទិន្នន័យ សូមកែក្នុង Google Sheet។'));
+      return;
+    } else if (!confirm('Family_ID ' + f.farmer.code + ' ស្ថិតក្នុង NC/Resign។ រក្សាទុកក្នុង ICS-I ដែរឬទេ?')) return;
+  }
+
   var rec = {
     id: editing ? editing.id : uid(), section: cur, year: year, savedAt: new Date().toISOString(),
     inspector: f.inspector, date: f.date, irpg: f.farmer.irpg, village: f.farmer.village, code: f.farmer.code,
