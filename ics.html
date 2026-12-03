@@ -827,8 +827,9 @@ function sourceList(sec) {
 function doneSet(sec) {
   var recs = sec === 'ICS-I' ? data.ics1.concat(data.nc) : sec === 'ICS-II' ? data.ics2 : data.ics3;
   var s = new Set(recs.map(function (r) { return up(r.code); }));
-  var marked = sec === 'ICS-I' ? data.farmers : sec === 'ICS-II' ? data.ics1 : data.ics2;   // "Done" markers in the sheet
-  marked.forEach(function (r) { if (/^done/i.test(r.done || r.next || '')) s.add(up(r.code)); });
+  // "Done" markers in the sheet are only trusted for ICS-I (Register farmers). ICS-II / ICS-III count real rows only,
+  // so the dashboard always matches the ICS-II / ICS-III sheets.
+  if (sec === 'ICS-I') data.farmers.forEach(function (r) { if (/^done/i.test(r.done || r.next || '')) s.add(up(r.code)); });
   queue.forEach(function (q) { if (q.section === sec && q.year === year) s.add(up(q.code)); });
   return s;
 }
@@ -968,6 +969,7 @@ function threshTotals(code) {
   if (form.thresh && form.thresh.code === up(code)) Object.keys(form.thresh.plots).forEach(function (k) { n++; S += form.thresh.plots[k].sacks; K += form.thresh.plots[k].kg; });
   return { n: n, sacks: S, kg: K };
 }
+function thRaw(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isNaN(n) || n < 0 ? '' : n; }   // '' = left empty, 0 = typed 0
 function thNum(v) { var n = parseFloat(String(v || '').replace(/,/g, '')); return isNaN(n) || n < 0 ? 0 : n; }
 function thCalc() {
   var S = 0, K = 0;
@@ -989,8 +991,8 @@ function openThresh(code, i) {
   $('thBody').innerHTML = TH_ACT.map(function (a) {
     var v = (cur && cur.rows && cur.rows[a.k]) || {};
     return '<div class="tha"><div class="nm">' + esc(a.kh) + '<small>' + esc(a.en) + '</small></div><div class="g">' +
-      '<div><label>ចំនួនបាវ/បេ<br>Sacks</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.s || '') + '"></div>' +
-      '<div><label>គីឡូ/បេ (ប៉ាន់ស្មាន)<br>Est. Kg/Sack</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.k || '') + '"></div>' +
+      '<div><label>ចំនួនបាវ/បេ<br>Sacks</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.s === 0 || v.s ? v.s : '') + '"></div>' +
+      '<div><label>គីឡូ/បេ (ប៉ាន់ស្មាន)<br>Est. Kg/Sack</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.k === 0 || v.k ? v.k : '') + '"></div>' +
       '<div><label>គីឡូសរុប<br>Total Kg</label><div class="ro">0</div></div></div></div>';
   }).join('');
   thCalc();
@@ -1002,9 +1004,9 @@ function saveThresh() {
   if (!thCur) return;
   var rows = {}, any = false, tot = thCalc();
   $('thBody').querySelectorAll('.tha').forEach(function (box, n) {
-    var ins = box.querySelectorAll('input'), s = thNum(ins[0].value), k = thNum(ins[1].value);
-    rows[TH_ACT[n].k] = { s: s, k: k, t: s * k };
-    if (s || k) any = true;
+    var ins = box.querySelectorAll('input'), s = thRaw(ins[0].value), k = thRaw(ins[1].value);
+    rows[TH_ACT[n].k] = { s: s, k: k, t: (s === '' || k === '') ? '' : s * k };   // empty stays empty (not 0)
+    if (s !== '' || k !== '') any = true;
   });
   if (!form.thresh || form.thresh.code !== up(thCur.code)) form.thresh = { code: up(thCur.code), plots: {} };
   if (!any) delete form.thresh.plots[thCur.key];
@@ -1017,7 +1019,7 @@ function threshPayload() {   // flat objects sent to the sheet, one per plot
   if (!(form.thresh && form.farmer && form.thresh.code === up(form.farmer.code))) return out;
   Object.keys(form.thresh.plots).forEach(function (k) {
     var p = form.thresh.plots[k], o = { plot: p.plot, variety: p.variety, type: p.type, planted: p.planted, sacks: Math.round(p.sacks * 100) / 100, kg: Math.round(p.kg * 100) / 100 };
-    TH_ACT.forEach(function (a) { var v = p.rows[a.k] || {}; o[a.k + '_s'] = v.s || 0; o[a.k + '_k'] = v.k || 0; o[a.k + '_t'] = Math.round((v.t || 0) * 100) / 100; });
+    TH_ACT.forEach(function (a) { var v = p.rows[a.k] || {}, bl = function (x) { return x === '' || x == null; }; o[a.k + '_s'] = bl(v.s) ? '' : v.s; o[a.k + '_k'] = bl(v.k) ? '' : v.k; o[a.k + '_t'] = bl(v.t) ? '' : Math.round(v.t * 100) / 100; });
     out.push(o);
   });
   return out;
