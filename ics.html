@@ -1454,6 +1454,7 @@ async function submitQueue() {
     queue = queue.filter(function (q) { return !ok.has(q.id); });
     store.set('ics_queue', queue);
     toast('ផ្ញើបាន ' + n + ' កំណត់ត្រា ✓' + (sk.length ? ' · រំលង (មានរួចហើយ): ' + sk.map(function (s) { return s.code; }).join(', ') : ''));
+    sync.at = {};   // right after a submit always fetch fresh data
     await sync(true);
   } catch (e) {
     toast('ផ្ញើមិនបាន — ទិន្នន័យនៅរក្សាទុកក្នុងទូរស័ព្ទ។ ' + (e.message || ''));
@@ -1466,8 +1467,9 @@ async function sync(quiet) {
   if (!apiUrl) { if (!quiet) setApi(); return; }
   if (!navigator.onLine) { if (!quiet) toast('គ្មានអ៊ីនធឺណិត'); return; }
   if (syncing) return;
+  var y = year, st = sync.at = sync.at || {};
+  if (quiet && Date.now() - (st[y] || 0) < 20000) return;   // background syncs: at most once per 20 s (opening / switching tabs fired many)
   syncing = true; $('syncBtn').style.opacity = .5;
-  var y = year;
   try {
     var res = await fetch(apiUrl + (apiUrl.indexOf('?') < 0 ? '?' : '&') + 'action=sync&year=' + y + '&t=' + Date.now(), { redirect: 'follow' });
     var j = await res.json();
@@ -1481,6 +1483,7 @@ async function sync(quiet) {
       showSyncInfo();
       if (cur === 'FARMERS') renderFarmers(); else { fillInspectors(); refreshIrpg(); renderDash(); }
       if (!quiet) toast('ទាញទិន្នន័យថ្មីរួចហើយ ✓');
+      st[y] = Date.now();
     }
   } catch (e) {
     if (!quiet) toast('ទាញទិន្នន័យមិនបាន: ' + (e.message || ''));
