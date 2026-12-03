@@ -1267,6 +1267,71 @@ function updateNote() {
   $('extraWrap').classList.toggle('hidden', cur === 'ICS-I' && show);
   if (cur === 'ICS-I' && show) form.extra = '';
 }
+/* ---------- dashboard entrance animation: plays when a section tab (ICS-I / II / III / Farmers) is opened ---------- */
+var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+var EASE = 'cubic-bezier(.22,.8,.3,1)';
+function countUp(el, dur, delay) {
+  if (!el) return;
+  var txt = el.textContent, m = txt.match(/^(\D*)([\d,]+(?:\.\d+)?)(\D*)$/);
+  if (!m) return;
+  var to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length;
+  if (!isFinite(to) || to <= 0) return;
+  var t0 = performance.now() + (delay || 0), last = m[1] + (0).toFixed(dec) + m[3];
+  el.textContent = last;
+  (function step(now) {
+    if (el.textContent !== last) return;                      // a re-render changed it meanwhile: leave the new value alone
+    var p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+    last = p >= 1 ? txt : m[1] + (to * e).toFixed(dec) + m[3];
+    el.textContent = last;
+    if (p < 1) requestAnimationFrame(step);
+  })(performance.now());
+}
+function drawDonut(svg, delay) {
+  svg.animate([{ transform: 'rotate(-70deg) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 700, delay: delay, easing: EASE, fill: 'backwards' });
+  svg.querySelectorAll('circle[stroke-dasharray]').forEach(function (c, i) {
+    var da = c.getAttribute('stroke-dasharray'), p = da.split(' ');
+    c.animate([{ strokeDasharray: '0 ' + ((+p[0]) + (+p[1])).toFixed(2) }, { strokeDasharray: da }],
+      { duration: 800, delay: delay + 120 + i * 150, easing: EASE, fill: 'backwards' });
+  });
+}
+function playDashAnim() {
+  if (REDUCED || !document.body.animate) return;
+  var root = cur === 'FARMERS' ? $('flDash') : $('dashCard');
+  if (!root) return;
+  requestAnimationFrame(function () {
+    var pop = function (el, d, y) {
+      el.animate([{ opacity: 0, transform: 'translateY(' + (y || 18) + 'px) scale(.95)' }, { opacity: 1, transform: 'none' }],
+        { duration: 520, delay: d, easing: EASE, fill: 'backwards' });
+    };
+    pop(root, 0, 26);
+    root.querySelectorAll('.stat').forEach(function (el, i) {
+      pop(el, 120 + i * 80);
+      countUp(el.querySelector('b'), 950, 160 + i * 80);
+      if (el.dataset.k === 'done' || el.dataset.fk === 'yes') {          // soft glow on the "Done" tile once its number lands
+        el.animate([{ boxShadow: '0 0 0 0 rgba(233,162,59,0)' }, { boxShadow: '0 0 20px 3px rgba(233,162,59,.6)' }, { boxShadow: '0 0 0 0 rgba(233,162,59,0)' }],
+          { duration: 1100, delay: 900 + i * 80, easing: 'ease-in-out' });
+      }
+    });
+    var ch = root.querySelector('.chart');
+    if (ch) {
+      pop(ch, 360, 14);
+      var svg = ch.querySelector('svg');
+      if (svg) { drawDonut(svg, 420); countUp(svg.querySelector('.dn-b'), 1100, 520); }
+      ch.querySelectorAll('.dl li').forEach(function (li, i) {
+        li.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 420, delay: 620 + i * 90, easing: EASE, fill: 'backwards' });
+        countUp(li.querySelector('b'), 800, 640 + i * 90);
+      });
+    }
+    var bv = $('byVillage') || root.querySelector('.by');
+    if (bv && cur !== 'FARMERS') pop(bv, 780, 20);
+    var ti = document.querySelector('.tab[aria-selected=true] .ti');      // tab icon bounce
+    if (ti) ti.animate([{ transform: 'scale(.55) rotate(-14deg)' }, { transform: 'scale(1.28) rotate(7deg)', offset: .6 }, { transform: 'none' }],
+      { duration: 620, easing: EASE });
+  });
+}
+
 function applySection() {
   var s = SEC[cur];
   applyTheme();
@@ -1275,7 +1340,7 @@ function applySection() {
   seedOpen = false; $('seedView').classList.add('hidden'); $('queueCard').classList.remove('hidden');
   ['formCard', 'dashCard'].forEach(function (id) { $(id).classList.toggle('hidden', fl); });
   ['flDash', 'flExport', 'flReg'].forEach(function (id) { $(id).classList.toggle('hidden', !fl); });
-  if (fl) { flDetail = null; renderFarmers(); renderQueue(); return; }
+  if (fl) { flDetail = null; renderFarmers(); renderQueue(); playDashAnim(); return; }
   $('formTitle').textContent = (ICON[cur] || '') + ' ' + TITLES[cur];
   $('statusWrap').classList.toggle('hidden', cur !== 'ICS-I');
   $('extraLabel').innerHTML = s.extraName + ' <em>*</em>';
@@ -1300,6 +1365,7 @@ function applySection() {
   showEditBar();
   renderDash();
   renderQueue();
+  playDashAnim();
 }
 function rememberSticky() {
   sticky[cur] = { date: form.date, inspector: form.inspector, irpg: form.irpg, village: form.village };
