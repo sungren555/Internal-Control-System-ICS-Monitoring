@@ -288,13 +288,16 @@ table.t5 button.num{min-width:36px;padding:2px 6px}
 .thhd b{display:block;font-size:18px}.thhd small{display:block;opacity:.92;font-size:13.5px;margin-top:2px}
 .thhd button{flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:42px;min-height:42px;font-size:20px;cursor:pointer}
 .thbody{overflow:auto;padding:12px 14px;display:grid;gap:10px}
-.tha{border:1.5px solid var(--c-line);background:var(--c-soft);border-radius:14px;padding:10px 12px}
-.tha .nm{font-weight:700;font-size:16px;line-height:1.35}
+.tha{--a:var(--al,var(--c));border:1.5px solid var(--a);border-left-width:8px;background:var(--c-soft);background:color-mix(in srgb,var(--a) 10%,var(--c-soft));border-radius:14px;padding:10px 12px}
+:root[data-theme=dark] .tha{--a:var(--ad,var(--c))}
+.tha .nm{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16.5px;line-height:1.35;color:var(--a)}
 .tha .nm small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
+.tha .ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:24px;font-style:normal;background:var(--c-soft);background:color-mix(in srgb,var(--a) 22%,transparent);border:1.5px solid var(--a)}
+.tha input{border-color:var(--a)}
 .tha .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
 .tha label{display:block;font-size:13.5px;color:var(--muted);font-weight:700;margin-bottom:3px;line-height:1.25}
 .tha input{min-height:58px;text-align:center;padding:6px;font-size:24px;font-weight:700}
-.tha .ro{min-height:58px;border-radius:12px;background:var(--card);border:1.5px dashed var(--ib);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:var(--ct)}
+.tha .ro{min-height:58px;border-radius:12px;background:var(--card);border:1.5px dashed var(--a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:var(--a)}
 .thft{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
 .thtot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .thtot>div{background:var(--field);border:1.5px solid var(--ib);border-radius:12px;padding:8px 10px}
@@ -954,12 +957,12 @@ function numOf(v) { var n = parseFloat(String(v || '').replace(/,/g, '')); retur
 function fmtNum(n) { return String(Math.round(n * 100) / 100); }
 
 /* ---------- ICS-II threshing record per plot (paper form: sacks x kg/sack = total kg) ---------- */
-var TH_ACT = [
-  { k: 'flush', kh: 'បរិមាណស្រូវយកចេញ (សំអាតម៉ាស៊ីន)', en: 'Paddy Taken to Flush Machine' },
-  { k: 'sale',  kh: 'បរិមាណស្រូវត្រៀមទុកលក់',          en: 'Amount Of Paddy Prepared for Sale' },
-  { k: 'cons',  kh: 'បរិមាណស្រូវទុកហូប',                 en: 'Amount Of Paddy for Consumption' },
-  { k: 'seed',  kh: 'បរិមាណស្រូវទុកពូជ',                 en: 'Amount Of Paddy for Seed' },
-  { k: 'pay',   kh: 'ចំណាយថ្លៃឈ្នួលម៉ាស៊ីនបោក ឬម៉ាស៊ីនច្រូត', en: 'Payment For Threshing' }
+var TH_ACT = [   // ic = icon, al / ad = title colour on the light / dark theme (each section has its own colour so they are not mixed up)
+  { k: 'flush', ic: '🏭', al: '#1565c0', ad: '#6db6ff', kh: 'បរិមាណស្រូវយកចេញ (សំអាតម៉ាស៊ីន)', en: 'Paddy Taken to Flush Machine' },
+  { k: 'sale',  ic: '💰', al: '#9a6400', ad: '#ffd24d', kh: 'បរិមាណស្រូវត្រៀមទុកលក់',          en: 'Amount Of Paddy Prepared for Sale' },
+  { k: 'cons',  ic: '🍚', al: '#c2185b', ad: '#ff8fc0', kh: 'បរិមាណស្រូវទុកហូប',                 en: 'Amount Of Paddy for Consumption' },
+  { k: 'seed',  ic: '🌱', al: '#2e7d32', ad: '#6fdc7f', kh: 'បរិមាណស្រូវទុកពូជ',                 en: 'Amount Of Paddy for Seed' },
+  { k: 'pay',   ic: '🚜', al: '#6a3fc4', ad: '#bfa0ff', kh: 'ចំណាយថ្លៃឈ្នួលម៉ាស៊ីនបោក ឬម៉ាស៊ីនច្រូត', en: 'Payment For Threshing' }
 ];
 var thCur = null;
 function thKey(code, plot, i) { return up(code) + '|' + (plot || ('#' + i)); }
@@ -990,7 +993,7 @@ function openThresh(code, i) {
   $('thSub').textContent = [form.farmer ? form.farmer.code + ' ' + (form.farmer.hus || '') : '', r.variety, r.planted ? r.planted + ' ha' : ''].filter(Boolean).join(' · ');
   $('thBody').innerHTML = TH_ACT.map(function (a) {
     var v = (cur && cur.rows && cur.rows[a.k]) || {};
-    return '<div class="tha"><div class="nm">' + esc(a.kh) + '<small>' + esc(a.en) + '</small></div><div class="g">' +
+    return '<div class="tha" style="--al:' + a.al + ';--ad:' + a.ad + '"><div class="nm"><i class="ic">' + a.ic + '</i><span>' + esc(a.kh) + '<small>' + esc(a.en) + '</small></span></div><div class="g">' +
       '<div><label>ចំនួនបាវ/បេ<br>Sacks</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.s === 0 || v.s ? v.s : '') + '"></div>' +
       '<div><label>គីឡូ/បេ (ប៉ាន់ស្មាន)<br>Est. Kg/Sack</label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any" value="' + (v.k === 0 || v.k ? v.k : '') + '"></div>' +
       '<div><label>គីឡូសរុប<br>Total Kg</label><div class="ro">0</div></div></div></div>';
