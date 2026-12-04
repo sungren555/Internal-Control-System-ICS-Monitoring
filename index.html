@@ -21,10 +21,12 @@ body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;display:fle
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bar)}
 .stage iframe.on{display:block}
 nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{font:inherit;border:0;background:none;color:var(--muted);padding:8px 6px 7px;display:grid;justify-items:center;gap:1px;cursor:pointer;border-top:3px solid transparent;min-height:58px}
-nav button .ic{font-size:21px;line-height:1.1}
-nav button b{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-nav button small{font-size:10px;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button{font:inherit;border:0;background:none;color:var(--muted);padding:4px 4px 3px;display:grid;justify-items:center;gap:0;cursor:pointer;border-top:3px solid transparent;min-height:44px}
+nav button .ic{font-size:17px;line-height:1.1}
+nav button b{font-size:11.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button small{font-size:9.5px;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* phones: only icon + name (the Khmer sub-label is hidden to save height) */
+@media (max-width:700px){nav button small{display:none}nav button{min-height:40px}}
 nav button.on{color:var(--c);border-top-color:var(--c)}
 nav button[data-app=ics]{--c:var(--ics)}
 nav button[data-app=fld]{--c:var(--fld)}
@@ -36,10 +38,10 @@ nav button[data-app=rep].on{background:var(--repbg)}
 nav button[data-app=rice].on{background:var(--ricebg)}
 /* Landscape on phones / short screens: compact menu so the app keeps most of the height */
 @media (orientation:landscape) and (max-height:520px){
-  nav button{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:4px 6px}
-  nav button .ic{font-size:18px}
+  nav button{grid-auto-flow:column;justify-content:center;align-items:center;gap:6px;min-height:36px;padding:2px 6px}
+  nav button .ic{font-size:16px}
   nav button small{display:none}
-  nav button b{font-size:13px}
+  nav button b{font-size:12px}
 }
 nav button:focus-visible{outline:3px solid var(--c);outline-offset:-3px}
 </style>
