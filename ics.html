@@ -284,26 +284,27 @@ table.t5 button.num{min-width:36px;padding:2px 6px}
 .thov{position:fixed;inset:0;z-index:1900;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .thbox{background:var(--card);color:var(--ink);width:100%;max-width:760px;max-height:100%;display:flex;flex-direction:column;border-radius:20px 20px 0 0;border:1px solid var(--line);overflow:hidden}
 @media(min-width:760px){.thov{align-items:center}.thbox{border-radius:20px;max-height:92vh}}
-.thhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--c);color:#fff}
-.thhd b{display:block;font-size:18px}.thhd small{display:block;opacity:.92;font-size:13.5px;margin-top:2px}
-.thhd button{flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:42px;min-height:42px;font-size:20px;cursor:pointer}
-.thbody{overflow:auto;padding:12px 14px;display:grid;gap:10px}
-.tha{--a:var(--al,var(--c));border:1.5px solid var(--a);border-left-width:8px;background:var(--c-soft);background:color-mix(in srgb,var(--a) 10%,var(--c-soft));border-radius:14px;padding:10px 12px}
+.thhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--c);color:#fff}
+.thhd b{display:block;font-size:16px;line-height:1.25}.thhd small{display:block;opacity:.92;font-size:12.5px;margin-top:1px}
+.thhd button{flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:9px;min-width:36px;min-height:36px;font-size:18px;cursor:pointer}
+.thbody{overflow:auto;padding:8px 10px;display:grid;gap:7px}
+.tha{--a:var(--al,var(--c));border:1.5px solid var(--a);border-left-width:6px;background:var(--c-soft);background:color-mix(in srgb,var(--a) 10%,var(--c-soft));border-radius:12px;padding:6px 9px}
 :root[data-theme=dark] .tha{--a:var(--ad,var(--c))}
-.tha .nm{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16.5px;line-height:1.35;color:var(--a)}
-.tha .nm small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
-.tha .ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:24px;font-style:normal;background:var(--c-soft);background:color-mix(in srgb,var(--a) 22%,transparent);border:1.5px solid var(--a)}
+.tha .nm{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;line-height:1.3;color:var(--a)}
+.tha .nm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tha .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:18px;font-style:normal;background:var(--c-soft);background:color-mix(in srgb,var(--a) 22%,transparent);border:1.5px solid var(--a)}
 .tha input{border-color:var(--a)}
-.tha .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-.tha label{display:block;font-size:13.5px;color:var(--muted);font-weight:700;margin-bottom:3px;line-height:1.25}
-.tha input{min-height:58px;text-align:center;padding:6px;font-size:24px;font-weight:700}
-.tha .ro{min-height:58px;border-radius:12px;background:var(--card);border:1.5px dashed var(--a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:var(--a)}
-.thft{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
-.thtot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.thtot>div{background:var(--field);border:1.5px solid var(--ib);border-radius:12px;padding:8px 10px}
-.thtot small{display:block;font-size:12.5px;color:var(--muted);line-height:1.25}
-.thtot b{font-size:34px;line-height:1.2;color:var(--ct)}
-.thbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+.tha .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:5px}
+.tha label{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:2px;line-height:1.2}
+.tha input{min-height:42px;text-align:center;padding:3px;font-size:18px;font-weight:700;border-radius:10px}
+.tha .ro{min-height:42px;border-radius:10px;background:var(--card);border:1.5px dashed var(--a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:var(--a)}
+.thft{padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.thtot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.thtot>div{background:var(--field);border:1.5px solid var(--ib);border-radius:10px;padding:4px 8px}
+.thtot small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
+.thtot b{font-size:24px;line-height:1.15;color:var(--ct)}
+.thbtns{display:grid;grid-template-columns:1fr 2fr;gap:6px;margin-top:7px}
+.thbtns .btn,.thbtns button{min-height:44px}
 .mapov{position:fixed;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column}
 .maphd{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--c);color:#fff}
 .maphd b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -724,6 +725,18 @@ function loadData(y) {
 }
 var data = loadData(year);
 var queue = store.get('ics_queue', []);
+// A record that is being edited is taken OUT of the queue (so Submit can never send its old version) and kept here until
+// the edit is saved (holdDrop) or cancelled / abandoned (holdRelease puts the original back).
+var held = store.get('ics_edit_hold', null);
+function editRec() { return form.editId ? (held && held.id === form.editId ? held : queue.filter(function (x) { return x.id === form.editId; })[0]) : null; }
+function holdSet(rec) { held = rec; store.set('ics_edit_hold', rec); }
+function holdDrop() { held = null; store.set('ics_edit_hold', null); }
+function holdRelease() {
+  if (!held) return;
+  if (!queue.some(function (x) { return x.id === held.id; })) queue.push(held);
+  held = null; store.set('ics_edit_hold', null); store.set('ics_queue', queue);
+}
+if (held) holdRelease();                 // the app was closed in the middle of an edit: restore the original record
 queue.forEach(function (q) { if (!q.year) q.year = YEARS[0]; });
 var toYear = '', exporting = false;
 var fdash = { irpg: '', village: '' }, flDetail = null;
@@ -1336,6 +1349,7 @@ function playDashAnim() {
 }
 
 function applySection() {
+  if (held) holdRelease();               // leaving an unfinished edit (tab / year change, cancel): the original goes back to the queue
   var s = SEC[cur];
   applyTheme();
   document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.sec === cur ? 'true' : 'false'); });
@@ -1392,7 +1406,7 @@ function saveOffline() {
   if (needExtra && !f.extra) miss.push(s.extraName);
   if (miss.length) { toast('សូមបំពេញ: ' + miss.join(', ')); return; }
 
-  var editing = f.editId ? queue.filter(function (x) { return x.id === f.editId; })[0] : null;
+  var editing = editRec();
   var thr = cur === 'ICS-II' ? threshPayload() : [];
   if (!(editing && up(editing.code) === up(f.farmer.code)) && doneSet(cur).has(up(f.farmer.code))) {
     var cd = up(f.farmer.code), onlyNC = cur === 'ICS-I' && data.nc.some(function (r) { return up(r.code) === cd; }) &&
@@ -1414,7 +1428,8 @@ function saveOffline() {
     extra: needExtra ? f.extra : '', note: needExtra ? '' : f.note,
     thresh: thr
   };
-  if (editing) queue[queue.indexOf(editing)] = rec; else queue.push(rec);
+  queue.push(rec);                       // an edited record keeps its id; the old version is already out of the queue
+  if (editing) holdDrop();
   form.editId = '';
   store.set('ics_queue', queue);
   rememberSticky();
@@ -1434,7 +1449,7 @@ function saveOffline() {
 
 /* ---------- edit a record that is saved offline but not submitted yet ---------- */
 function showEditBar() {
-  var q = form.editId ? queue.filter(function (x) { return x.id === form.editId; })[0] : null;
+  var q = editRec();
   $('editBar').classList.toggle('hidden', !q);
   $('editTxt').textContent = q ? q.code + ' ' + (q.hus || '') : '';
 }
@@ -1442,6 +1457,10 @@ function editQueued(id) {
   var q = queue.filter(function (x) { return x.id === id; })[0];
   if (!q || q.section === 'FARMERS' || q.section !== cur) return;
   if (form.farmer && form.editId !== id && !confirm('មានទិន្នន័យកំពុងវាយ — ជំនួសដោយកំណត់ត្រានេះ?')) return;
+  holdRelease();                         // another record that was being edited goes back first
+  queue.splice(queue.indexOf(q), 1);     // take this one out of the queue: Submit will not send its old data
+  holdSet(q); store.set('ics_queue', queue);
+  renderQueue(); renderDash();
   form.editId = id;
   form.date = q.date; form.inspector = q.inspector; form.irpg = q.irpg; form.village = q.village;
   form.compliance = q.compliance || ''; form.extra = q.extra || ''; form.note = q.note || ''; form.status = q.status || '';
@@ -1466,7 +1485,7 @@ function editQueued(id) {
   try { $('formCard').scrollIntoView({ block: 'start' }); } catch (e) {}
   toast('កែបាន រួចចុច Save Offline ដើម្បីជំនួស');
 }
-$('editCancel').onclick = function () { applySection(); };
+$('editCancel').onclick = function () { holdRelease(); form.editId = ''; applySection(); toast('បោះបង់ការកែ — ទិន្នន័យដើមនៅដដែល'); };
 
 /* ---------- queue + submit ---------- */
 function qMine() { return queue.filter(function (q) { return q.section === cur && q.year === year; }); }
