@@ -373,6 +373,27 @@ header select.yearsel:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);backgroun
 }
 @media (max-width:380px){ .brand small{max-width:34vw} .tab span{font-size:11.5px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- compact header + tabs (saves screen height, mostly on phones) ---- */
+header{padding:calc(6px + env(safe-area-inset-top,0px)) 12px 0}
+.bar{gap:8px}
+.brand{gap:8px}
+.logo{width:32px;height:32px;border-radius:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+.brand h1{font-size:15px;line-height:1.15}
+.brand small{font-size:11.5px}
+.acts{gap:5px}
+.chip{font-size:12px;padding:3px 9px;gap:5px}
+.chip::before{width:7px;height:7px}
+.iconbtn{width:34px;height:34px;border-radius:10px}
+.iconbtn svg.i{width:18px;height:18px}
+header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-size:14px;border-radius:10px;background-position:right 8px center}
+.tabs{gap:4px;margin-top:6px}
+.tab{padding:4px 4px 3px;border-radius:10px 10px 0 0;line-height:1.15}
+.tab .ti{display:inline-block;font-size:15px;line-height:1;margin:0 3px 0 0;vertical-align:-1px}
+.tab b{display:inline-block;font-size:13.5px}
+.tab span{font-size:10.5px}
+.bdg{top:3px;right:5px;min-width:18px;height:18px;font-size:11px;padding:0 4px}
+.detail{scroll-margin-top:100px}
+@media (max-height:520px){.tab span{display:none}}
 </style>
 </head>
 <body>
