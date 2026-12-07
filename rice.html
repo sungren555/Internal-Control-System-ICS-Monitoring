@@ -84,14 +84,32 @@ select{appearance:auto;cursor:pointer}
 /* placeholders are only a hint: pale + italic so they cannot be mistaken for typed values */
 input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:italic}
 #wt::placeholder{opacity:.26;font-size:.8em}
+/* ---------- farmer search window ---------- */
+.fov{position:fixed;inset:0;z-index:1900;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.fbox{background:var(--card);color:var(--ink);width:100%;max-width:760px;height:92%;display:flex;flex-direction:column;border-radius:20px 20px 0 0;border:1px solid var(--line);overflow:hidden}
+@media(min-width:760px){.fov{align-items:center}.fbox{border-radius:20px;height:90%}}
+.fhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.fhd small{display:block;color:var(--muted);font-size:12px}
+.fin{padding:10px 12px 0}
+.fbody{overflow:auto;flex:1;padding:10px 12px 20px}
+.fit{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.fit small,.fli small{display:block;color:var(--muted);font-size:13px}
+.fdl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;align-items:baseline}
+.fdl dt{color:var(--muted);font-size:13px}.fdl dd{margin:0;font-weight:700}
+.fbody h3{font-size:15px;color:var(--acc);margin:16px 0 4px}
+.fli{padding:8px 0;border-bottom:1px dashed var(--line)}
+.fli a{color:var(--acc)}
+.ftag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;margin:2px 4px 0 0;color:#fff;background:#5b665f}
+.ftag.Yes{background:#256b30}.ftag.No{background:#b3261e}.ftag.Resign{background:#3b4046}.ftag.Fallow{background:#a85f00}
 </style>
 <link rel="stylesheet" href="neon.css">
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v42</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v43</small></h1>
     <div class="r">
+      <button class="ibtn" id="findbtn" type="button" aria-label="ស្វែងរកកសិករ Search">🔍</button>
       <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
       <span class="pill" id="net">…</span>
       <button class="ibtn" id="theme" type="button" aria-label="Dark / Light">🌓</button>
@@ -186,6 +204,14 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
       </div>
       <div class="hint" id="fcount"></div>
     </details>
+  </div>
+</div>
+
+<div class="fov" id="fov" role="dialog" aria-modal="true" aria-label="ស្វែងរកកសិករ" hidden>
+  <div class="fbox">
+    <div class="fhd"><div><b>🔍 ស្វែងរកកសិករ Search</b><small id="finfo"></small></div><button class="ibtn" id="fclose" type="button" aria-label="Close">✕</button></div>
+    <div class="fin"><input id="fq" type="search" autocomplete="off" placeholder="ស្វែងរក ID ឬឈ្មោះ…"></div>
+    <div class="fbody" id="fbody"></div>
   </div>
 </div>
 
@@ -478,6 +504,99 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   function netUI() { var n = $('net'); n.textContent = navigator.onLine ? '● Online' : '● Offline'; n.className = 'pill ' + (navigator.onLine ? 'on' : 'off'); }
   window.addEventListener('online', function () { netUI(); loadFarmers(false); });
   window.addEventListener('offline', netUI);
+
+  // ---------- farmer search (same data as ICS Monitoring; read-only) ----------
+  var fdata = null, fyear = '2026', ffetching = false;
+  function up(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
+  function loadIcs() {
+    fyear = String(jget('ics_year', '2026'));
+    var d = jget('ics_data_' + fyear, null) || (fyear === '2026' ? jget('ics_data', null) : null) || {};
+    d.land = jget('ics_land_' + fyear, []); d.plots = jget('ics_plots_' + fyear, []);
+    return d;
+  }
+  function finfo() {
+    $('finfo').textContent = 'ឆ្នាំ ' + fyear + ' · កសិករ ' + (fdata.farmers || []).length +
+      (fdata.time ? ' · ទិន្នន័យ ' + new Date(fdata.time).toLocaleString() : '') + (ffetching ? ' · កំពុងទាញថ្មី…' : '');
+  }
+  function refreshIcs() {
+    if (ffetching || !navigator.onLine) return;
+    var url = jget('ics_api', '') || getUrl(), y = fyear;
+    ffetching = true; finfo();
+    fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=sync&year=' + y + '&t=' + Date.now(), { redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { ffetching = false; if (j && j.ok && y === fyear) { fdata = j; renderFind(); } finfo(); })
+      .catch(function () { ffetching = false; finfo(); });
+  }
+  function rowsOf(name, k) { return (fdata[name] || []).filter(function (r) { return up(r.code) === k; }); }
+  function stage(sec, k) {
+    var recs = sec === 'ICS-I' ? rowsOf('ics1', k).concat(rowsOf('nc', k)) : rowsOf(sec === 'ICS-II' ? 'ics2' : 'ics3', k);
+    var r = recs.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); }).pop();
+    if (r) { var c = r.compliance || 'Yes'; return { tag: '<span class="ftag ' + esc(c) + '">' + sec + ': ✓ ' + esc(c) + '</span>', who: [r.inspector, r.date].filter(Boolean).join(' · ') }; }
+    var q = jget('ics_queue', []).filter(function (x) { return x.section === sec && String(x.year) === fyear && up(x.code) === k; })[0];
+    if (q) return { tag: '<span class="ftag Fallow">' + sec + ': រង់ចាំផ្ញើ</span>', who: [q.inspector, q.date].filter(Boolean).join(' · ') };
+    return { tag: '<span class="ftag">' + sec + ': —</span>', who: '' };
+  }
+  function pair(a, b) { return [a, b].filter(Boolean).join(' · '); }
+  function renderFind() {
+    var raw = $('fq').value.trim(), box = $('fbody');
+    if (!(fdata.farmers || []).length) { box.innerHTML = '<p class="hint">មិនទាន់មានទិន្នន័យ — ភ្ជាប់ internet ឬបើក ICS Monitoring ម្តងសិន។</p>'; return; }
+    if (raw.length < 2) { box.innerHTML = '<p class="hint">វាយយ៉ាងតិច ២ តួអក្សរ។</p>'; return; }
+    var tokens = raw.toLowerCase().split(/\s+/);
+    var hits = fdata.farmers.filter(function (f) {
+      var hay = [f.code, f.husKh, f.husEn, f.wifeKh, f.wifeEn].join(' ').toLowerCase();
+      return tokens.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+    if (!hits.length) { box.innerHTML = '<p class="hint">រកមិនឃើញក្នុងបញ្ជីកសិករ។</p>'; return; }
+    var exact = hits.filter(function (f) { return up(f.code) === up(raw); })[0];
+    if (exact || hits.length === 1) { showFarmer((exact || hits[0]).code); return; }
+    box.innerHTML = hits.slice(0, 30).map(function (f) {
+      var k = up(f.code);
+      return '<button type="button" class="fit" data-f="' + esc(f.code) + '"><b>' + esc(f.code) + '</b> ' + esc(f.husEn || f.husKh) + ' / ' + esc(f.wifeEn || f.wifeKh) +
+        '<small>' + esc(f.irpg) + ' · ' + esc(f.village) + '</small>' + stage('ICS-I', k).tag + stage('ICS-II', k).tag + stage('ICS-III', k).tag + '</button>';
+    }).join('') + (hits.length > 30 ? '<p class="hint">… និង ' + (hits.length - 30) + ' ទៀត — វាយអោយច្បាស់ជាងនេះ។</p>' : '');
+  }
+  function showFarmer(code) {
+    var k = up(code), f = (fdata.farmers || []).filter(function (x) { return up(x.code) === k; })[0];
+    if (!f) return;
+    var rows = [['Family_ID', esc(f.code)], ['ប្តី Husband', esc(pair(f.husEn, f.husKh) || '-')], ['ប្រពន្ធ Wife', esc(pair(f.wifeEn, f.wifeKh) || '-')],
+      ['IRPG', esc(f.irpg || '-')], ['ភូមិ Village', esc(f.village || '-')], ['ឆ្នាំចូលរួម Year', esc(f.yearJoin || '-')],
+      ['កម្រិត Level', esc(f.level || '-')], ['ស្ថានភាព Status', esc(f.status || '-')]];
+    ['ICS-I', 'ICS-II', 'ICS-III'].forEach(function (s) { var x = stage(s, k); rows.push([s, x.tag + ' <small>' + esc(x.who) + '</small>']); });
+    var land = rowsOf('land', k), plots = rowsOf('plots', k);
+    var seed = [['prn', 'Phka Rumduol Normal'], ['rjn', 'Red Jasmine Normal'], ['prc', 'Phka Rumduol Certified Seed'], ['rjh', 'Red Jasmine High Quality Seed']]
+      .filter(function (t) { return parseFloat(String((f.seed || {})[t[0]] || '').replace(/,/g, '')) > 0; });
+    var weighed = pending.filter(function (p) { return up(p.code) === k; });
+    $('fbody').innerHTML = '<dl class="fdl">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+      '<h3>🗺️ ក្បាលដី Parcel (' + land.length + ')</h3>' + land.map(function (r) {
+        var g = String(r.geo || '').match(/(-?\d+(?:\.\d+)?)[\s,;]+(-?\d+(?:\.\d+)?)/);
+        return '<div class="fli"><b>Parcel_No: ' + esc(r.parcel || '-') + '</b> · ' + esc(r.area || '-') + ' ha<small>' + [esc(r.loc), esc(r.date || r.year),
+          g ? '<a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + g[1] + ',' + g[2] + '">📍 ' + g[1] + ', ' + g[2] + '</a>' : ''].filter(Boolean).join(' · ') + '</small></div>';
+      }).join('') +
+      '<h3>🌱 ចំណែកដាំ Plot (' + plots.length + ')</h3>' + plots.map(function (r) {
+        return '<div class="fli"><b>Plot ' + esc(r.plot || '-') + '</b> · ' + esc(r.planted || '-') + ' ha<small>' +
+          [esc(r.variety), esc(r.type), esc(r.status), r.yield ? 'ទិន្នផលរំពឹង ' + esc(r.yield) : ''].filter(Boolean).join(' · ') + '</small></div>';
+      }).join('') +
+      '<h3>🌾 ខ្ចីពូជ Seed loan</h3>' + (seed.length ? seed.map(function (t) { return '<div class="fli">' + t[1] + ' · <b>' + esc(f.seed[t[0]]) + ' kg</b></div>'; }).join('') : '<div class="hint">' + (f.seed === undefined ? 'មិនទាន់មានទិន្នន័យ' : 'មិនបានខ្ចី') + '</div>') +
+      (weighed.length ? '<h3>⚖️ បានថ្លឹង (ក្នុងឧបករណ៍នេះ)</h3>' + weighed.map(function (p) {
+        return '<div class="fli">' + esc(p.cat) + ' · <b>' + p.n + ' បេ · ' + p.total.toFixed(2) + ' kg</b><small>' + esc(p.date) + ' · ' + (p.synced ? '✅ Sync រួច' : '⏳ មិនទាន់ Sync') + '</small></div>';
+      }).join('') : '') +
+      '<div class="actions"><button type="button" class="btn" data-use="' + esc(f.code) + '">⚖️ ថ្លឹងស្រូវកូដនេះ</button><button type="button" class="btn ghost" data-back="1">← ស្វែងរកថ្មី</button></div>';
+    $('fbody').scrollTop = 0;
+  }
+  function closeFind() { $('fov').hidden = true; }
+  $('findbtn').onclick = function () { fdata = loadIcs(); $('fq').value = ''; $('fov').hidden = false; finfo(); renderFind(); refreshIcs(); $('fq').focus(); };
+  $('fclose').onclick = closeFind;
+  $('fq').oninput = renderFind;
+  $('fov').addEventListener('click', function (e) {
+    if (e.target === $('fov')) { closeFind(); return; }
+    var t = e.target.closest('[data-f],[data-use],[data-back]'); if (!t) return;
+    if (t.dataset.f) showFarmer(t.dataset.f);
+    else if (t.dataset.use) {
+      var c = up(t.dataset.use);
+      if (draft.sacks.length && up(draft.code) !== c && !confirm('មានបេកំពុងវាយសម្រាប់កូដ ' + (draft.code || '—') + '។ ប្តូរទៅ ' + c + ' ដែរឬទេ?')) return;
+      $('code').value = c; lookup(); showEdit(); closeFind();
+    } else { $('fq').value = ''; renderFind(); $('fq').focus(); }
+  });
 
   // ---------- init ----------
   $('url').value = getUrl();
