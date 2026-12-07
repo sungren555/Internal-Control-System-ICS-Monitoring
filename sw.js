@@ -1,5 +1,5 @@
 // Bump CACHE when you change index.html / ics.html / field.html so phones pick up the new version.
-const CACHE = 'ics-monitor-v52';
+const CACHE = 'ics-monitor-v54';
 const SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const SHELL = [
   './report.html',
   './rice.html',
   './report-core.js',
+  './neon.css',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
