@@ -81,6 +81,9 @@ select{appearance:auto;cursor:pointer}
 .hd .tg{font-size:13px;color:var(--muted);font-weight:700}
 .hd .pill:empty{display:none}
 @media(max-width:520px){.stack,.actions{grid-template-columns:1fr}.g3 .box{padding:8px}}
+/* placeholders are only a hint: pale + italic so they cannot be mistaken for typed values */
+input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:italic}
+#wt::placeholder{opacity:.26;font-size:.8em}
 </style>
 <link rel="stylesheet" href="neon.css">
 </head>
@@ -127,7 +130,7 @@ select{appearance:auto;cursor:pointer}
 
     <label for="wt">⚖️ ទម្ងន់បេ (kg) — វាយរួចចុច Enter</label>
     <form class="row" id="wform" novalidate action="javascript:void(0)">
-      <input id="wt" type="number" inputmode="decimal" enterkeyhint="done" step="any" min="0" placeholder="85">
+      <input id="wt" type="number" inputmode="decimal" enterkeyhint="done" step="any" min="0" placeholder="ឧ. 85">
       <button class="btn" id="add" type="submit" style="min-width:110px">+ Add Sack</button>
     </form>
 
