@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="km">
+<html lang="km" data-page="ics">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -394,7 +394,55 @@ header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-siz
 .bdg{top:3px;right:5px;min-width:18px;height:18px;font-size:11px;padding:0 4px}
 .detail{scroll-margin-top:100px}
 @media (max-height:520px){.tab span{display:none}}
+/* ---- neon / glass dashboard ---- */
+#dashCard{background:radial-gradient(520px 200px at 0% -8%,rgba(108,123,255,.14),transparent 62%),radial-gradient(460px 180px at 100% 0%,rgba(25,211,181,.10),transparent 60%),var(--card)}
+:root[data-theme=dark] #dashCard{background:radial-gradient(560px 220px at 0% -8%,rgba(108,123,255,.30),transparent 62%),radial-gradient(480px 200px at 100% 0%,rgba(25,211,181,.18),transparent 60%),radial-gradient(420px 180px at 50% 112%,rgba(255,95,168,.14),transparent 60%),var(--card)}
+.stat{--k:#6c7bff;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 10px 8px;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--k) 22%,transparent),color-mix(in srgb,var(--k) 4%,transparent)),var(--card);
+  border:1.5px solid color-mix(in srgb,var(--k) 50%,transparent);border-radius:14px}
+:root[data-theme=dark] .stat{box-shadow:0 0 20px -8px var(--k),inset 0 1px 0 rgba(255,255,255,.07)}
+.stat .top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:2px}
+.stat .sico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;font-style:normal;background:color-mix(in srgb,var(--k) 26%,transparent);border:1px solid color-mix(in srgb,var(--k) 60%,transparent)}
+.stat .sp{display:block;width:52px;height:24px;font-style:normal}
+.stat .spark{width:100%;height:100%;overflow:visible}
+.stat .spark path[pathLength],.trend .tl{stroke-dasharray:1}
+.stat b{font-size:26px;line-height:1.1}
+.stat span{font-size:12.5px}
+.stat[data-k=total]{--k:#6c7bff}.stat[data-k=done]{--k:#19d3b5}.stat[data-k=left],.stat[data-fk=left]{--k:#ff5fa8}
+.stat[data-k=yes],.stat[data-fk=yes],.stat[data-fk=elig]{--k:#35d07f}.stat[data-k=no],.stat[data-fk=no]{--k:#ff6b6b}.stat[data-k=resign],.stat[data-fk=resign]{--k:#a78bfa}
+.stat[data-k] b,.stat[data-fk] b{color:color-mix(in srgb,var(--k) 62%,var(--ink))}
+.stat.sel{background:linear-gradient(150deg,var(--k),color-mix(in srgb,var(--k) 55%,#000));border-color:var(--k)}
+.stat.sel[data-k] b,.stat.sel[data-fk] b,.stat.sel span{color:#fff}
+.glass,#dashCard .chart{border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:16px;padding:10px 12px;margin:12px 0 0;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015)),color-mix(in srgb,var(--card) 88%,transparent)}
+:root[data-theme=dark] .glass,:root[data-theme=dark] #dashCard .chart{border-color:rgba(130,150,255,.24);box-shadow:0 10px 30px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
+.gh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.gh b{font-size:14px}.gh small{font-size:11.5px;color:var(--muted)}
+.gempty{padding:14px 4px;color:var(--muted);font-size:13px;text-align:center}
+.trend svg{width:100%;height:auto;display:block;overflow:visible}
+.trend .tl{filter:drop-shadow(0 0 4px rgba(34,211,238,.85))}
+.tgrid{stroke:var(--ink);stroke-opacity:.12;stroke-dasharray:3 4}
+.tlbl{font-size:9px;fill:var(--muted)}
+.tdot{fill:#22d3ee;opacity:.9}
+.tpk{stroke:#a855f7;stroke-opacity:.55;stroke-dasharray:3 3}
+.tpd{fill:#fff;stroke:#a855f7;stroke-width:2.2;filter:drop-shadow(0 0 5px #a855f7)}
+.tbub{fill:#1e2a4a;stroke:#6c7bff;stroke-width:1}
+:root:not([data-theme=dark]) .tbub{fill:#fff;stroke:#a855f7}
+.tbt{font-size:9.5px;font-weight:700;fill:#e8edff}
+:root:not([data-theme=dark]) .tbt{fill:#3b2a6b}
+#dashCard .chart{margin-top:12px}
+.donut circle[stroke-dasharray]{filter:drop-shadow(0 0 4px rgba(140,200,255,.5))}
+.dn-b{font-size:28px}
+.rec{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.rec li{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center}
+.rec .ri{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-style:normal;background:color-mix(in srgb,var(--k) 24%,transparent);border:1.5px solid var(--k);box-shadow:0 0 12px -3px var(--k)}
+.rec b{display:block;font-size:13.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec small{display:block;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec time{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.vbar{height:5px;border-radius:99px;background:var(--track);margin-top:4px;overflow:hidden}
+.vbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7)}
+#byVillage{margin-top:12px}
 </style>
+<link rel="stylesheet" href="neon.css">
 </head>
 <body>
 
@@ -625,16 +673,18 @@ header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-siz
       </div>
     </div>
     <div class="stats">
-      <button class="stat" data-k="total"><b id="sTotal">0</b><span>👥 សរុប Total</span></button>
-      <button class="stat" data-k="done"><b id="sDone">0</b><span>📝 ធ្វើបាន Done</span></button>
-      <button class="stat" data-k="left"><b id="sLeft">0</b><span>⏳ នៅសល់ Left</span></button>
+      <button class="stat" data-k="total"><div class="top"><i class="sico">👥</i><em class="sp" id="spTotal"></em></div><b id="sTotal">0</b><span>សរុប Total</span></button>
+      <button class="stat" data-k="done"><div class="top"><i class="sico">📝</i><em class="sp" id="spDone"></em></div><b id="sDone">0</b><span>ធ្វើបាន Done</span></button>
+      <button class="stat" data-k="left"><div class="top"><i class="sico">⏳</i><em class="sp" id="spLeft"></em></div><b id="sLeft">0</b><span>នៅសល់ Left</span></button>
     </div>
     <div class="stats s2 hidden" id="cStats">
       <button class="stat" data-k="yes"><b id="sYes">0</b><span>✅ ជាប់ Yes</span></button>
       <button class="stat" data-k="no"><b id="sNo">0</b><span>❌ No</span></button>
       <button class="stat" data-k="resign"><b id="sResign">0</b><span>🚪 Resign</span></button>
     </div>
+    <div id="dTrend"></div>
     <div class="chart" id="dChart"></div>
+    <div id="dRecent"></div>
     <div id="byVillage"></div>
     <div class="detail hidden" id="detail" tabindex="-1">
       <div class="dh"><b id="dTitle"></b><button id="dClose" aria-label="Close">&times;</button></div>
@@ -1361,6 +1411,23 @@ function playDashAnim() {
         countUp(li.querySelector('b'), 800, 640 + i * 90);
       });
     }
+    root.querySelectorAll('.stat .spark path[pathLength]').forEach(function (p, i) {
+      p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 900, delay: 450 + i * 60, easing: EASE, fill: 'backwards' });
+    });
+    var tr = root.querySelector('#dTrend .glass');
+    if (tr) {
+      pop(tr, 300, 16);
+      var tp = tr.querySelector('path.tl'), ta = tr.querySelector('path.ta');
+      if (tp) tp.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1300, delay: 520, easing: EASE, fill: 'backwards' });
+      if (ta) ta.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 1000, fill: 'backwards' });
+    }
+    var rc = root.querySelector('#dRecent .glass');
+    if (rc) {
+      pop(rc, 700, 16);
+      rc.querySelectorAll('li').forEach(function (li, i) {
+        li.animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 820 + i * 90, easing: EASE, fill: 'backwards' });
+      });
+    }
     var bv = $('byVillage') || root.querySelector('.by');
     if (bv && cur !== 'FARMERS') pop(bv, 780, 20);
     var ti = document.querySelector('.tab[aria-selected=true] .ti');      // tab icon bounce
@@ -1648,6 +1715,91 @@ function numBtn(n, kind, r) {
 }
 
 /* ---------- dashboard ---------- */
+/* ---------- neon dashboard widgets: sparklines, daily trend, recent activity ---------- */
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dashRecords() {
+  var src = cur === 'ICS-I' ? data.ics1.concat(data.nc) : cur === 'ICS-II' ? data.ics2 : data.ics3;
+  return src.filter(function (r) { return (!dash.irpg || r.irpg === dash.irpg) && (!dash.village || r.village === dash.village); });
+}
+function dayCounts(recs, days) {
+  var keys = [], cnt = {}, t = new Date(); t.setHours(12, 0, 0, 0);
+  for (var i = days - 1; i >= 0; i--) { var d = new Date(t); d.setDate(t.getDate() - i); keys.push(ymd(d)); }
+  keys.forEach(function (k) { cnt[k] = 0; });
+  recs.forEach(function (r) { var k = String(r.date || '').slice(0, 10); if (k in cnt) cnt[k]++; });
+  return { keys: keys, vals: keys.map(function (k) { return cnt[k]; }) };
+}
+function smoothPath(pts, yMin, yMax) {
+  if (pts.length < 2) return '';
+  var cl = function (y) { return Math.max(yMin, Math.min(yMax, y)); };
+  var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+  for (var i = 0; i < pts.length - 1; i++) {
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + cl(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+      (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + cl(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  return d;
+}
+function sparkSvg(vals, color) {
+  if (!vals || vals.length < 2) return '';
+  var w = 64, h = 26, mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals), rg = mx - mn;
+  var pts = vals.map(function (v, i) { return [i * w / (vals.length - 1), rg ? h - 4 - (v - mn) / rg * (h - 9) : h / 2]; });
+  var line = smoothPath(pts, 2, h - 2);
+  return '<svg class="spark" viewBox="0 0 64 26" aria-hidden="true"><path d="' + line + ' L' + w + ' ' + h + ' L0 ' + h + 'Z" fill="' + color + '" opacity=".2"/>' +
+    '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" pathLength="1"/></svg>';
+}
+function trendHtml(dc) {
+  var n = dc.vals.length, sum = dc.vals.reduce(function (a, b) { return a + b; }, 0);
+  var head = '<div class="gh"><b>📈 ការបញ្ចូលតាមថ្ងៃ</b><small>' + n + ' ថ្ងៃ · សរុប ' + sum + '</small></div>';
+  if (!sum) return '<div class="glass trend">' + head + '<div class="gempty">មិនមានទិន្នន័យក្នុង ' + n + ' ថ្ងៃចុងក្រោយ</div></div>';
+  var W = 340, H = 136, L = 26, R = 10, T = 16, B = 22, mx = Math.max.apply(null, dc.vals);
+  var step = mx <= 6 ? 2 : mx <= 15 ? 5 : mx <= 40 ? 10 : mx <= 100 ? 25 : 50, top = Math.max(step * 2, Math.ceil(mx / step) * step);
+  var X = function (i) { return L + i * (W - L - R) / (n - 1); }, Y = function (v) { return T + (H - T - B) * (1 - v / top); };
+  var pts = dc.vals.map(function (v, i) { return [X(i), Y(v)]; }), base = H - B;
+  var line = smoothPath(pts, T - 4, base), grid = '';
+  for (var g = 0; g <= top; g += step) grid += '<line class="tgrid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '"/><text class="tlbl" x="' + (L - 5) + '" y="' + (Y(g) + 3).toFixed(1) + '" text-anchor="end">' + g + '</text>';
+  var xl = '';
+  dc.keys.forEach(function (k, i) { if ((n - 1 - i) % 3 === 0) xl += '<text class="tlbl" x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + k.slice(8) + '/' + k.slice(5, 7) + '</text>'; });
+  var pk = dc.vals.indexOf(mx), px = X(pk), py = Y(mx), bw = 58, bx = Math.max(L, Math.min(W - R - bw, px - bw / 2));
+  var dots = dc.vals.map(function (v, i) { return v ? '<circle class="tdot" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="2.4"/>' : ''; }).join('');
+  return '<div class="glass trend">' + head + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="daily trend">' +
+    '<defs><linearGradient id="tgL" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a855f7"/></linearGradient>' +
+    '<linearGradient id="tgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".38"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient></defs>' +
+    grid + xl + '<path class="ta" d="' + line + ' L' + X(n - 1).toFixed(1) + ' ' + base + ' L' + X(0).toFixed(1) + ' ' + base + 'Z" fill="url(#tgA)"/>' +
+    '<path class="tl" d="' + line + '" fill="none" stroke="url(#tgL)" stroke-width="2.6" stroke-linecap="round" pathLength="1"/>' + dots +
+    '<line class="tpk" x1="' + px.toFixed(1) + '" x2="' + px.toFixed(1) + '" y1="' + (py + 4).toFixed(1) + '" y2="' + base + '"/>' +
+    '<circle class="tpd" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4"/>' +
+    '<g transform="translate(' + bx.toFixed(1) + ' ' + Math.max(1, py - 24).toFixed(1) + ')"><rect class="tbub" width="' + bw + '" height="17" rx="6"/>' +
+    '<text class="tbt" x="' + (bw / 2) + '" y="12" text-anchor="middle">' + dc.keys[pk].slice(8) + '/' + dc.keys[pk].slice(5, 7) + ' · ' + mx + '</text></g></svg></div>';
+}
+function relDay(k) {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(k)) return k || '';
+  var a = new Date(); a.setHours(12, 0, 0, 0);
+  var b = new Date(k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), 12);
+  var d = Math.round((a - b) / 86400000);
+  return d <= 0 ? 'ថ្ងៃនេះ' : d === 1 ? 'ម្សិលមិញ' : d + ' ថ្ងៃមុន';
+}
+function recentHtml(recs) {
+  var HUES = ['#6c7bff', '#19d3b5', '#a78bfa', '#ff5fa8', '#f5b53d'], ICO = { 'ICS-I': '🌱', 'ICS-II': '🌾', 'ICS-III': '🔥' };
+  var rows = recs.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return x.r.date; })
+    .sort(function (a, b) { return a.r.date < b.r.date ? 1 : a.r.date > b.r.date ? -1 : b.i - a.i; }).slice(0, 5);
+  if (!rows.length) return '';
+  return '<div class="glass"><div class="gh"><b>🕒 សកម្មភាពថ្មីៗ · Recent</b><small>' + cur + '</small></div><ul class="rec">' + rows.map(function (x, n) {
+    var r = x.r;
+    return '<li style="--k:' + HUES[n % HUES.length] + '"><i class="ri">' + (ICO[cur] || '📝') + '</i><div><b>' + esc(r.code) + (r.hus ? ' · ' + esc(r.hus) : '') + '</b><small>' +
+      esc(r.inspector || '—') + ' · ' + esc(r.village || '') + '</small></div><time>' + esc(relDay(String(r.date).slice(0, 10))) + '</time></li>';
+  }).join('') + '</ul></div>';
+}
+function renderWidgets(total, dn, left) {
+  var recs = dashRecords(), dc = dayCounts(recs, 14);
+  $('dTrend').innerHTML = trendHtml(dc);
+  $('dRecent').innerHTML = recentHtml(recs);
+  var win = dc.vals.reduce(function (a, b) { return a + b; }, 0), acc = Math.max(0, dn - win), cum = dc.vals.map(function (v) { acc += v; return acc; });
+  $('spTotal').innerHTML = sparkSvg(cum.map(function () { return total; }), '#6c7bff');
+  $('spDone').innerHTML = sparkSvg(cum, '#19d3b5');
+  $('spLeft').innerHTML = sparkSvg(cum.map(function (v) { return Math.max(0, total - v); }), '#ff5fa8');
+}
+
 function renderDash() {
 
   var list = sourceList(cur), done = doneSet(cur);
@@ -1679,6 +1831,7 @@ function renderDash() {
     segsD = [{ n: dn, color: 'var(--c)', label: '✅ ធ្វើបាន' }, { n: left, color: COL.left, label: '⏳ សល់' }];
   }
   $('dChart').innerHTML = total ? chartHtml(segsD, total, pct + '%', 'ធ្វើបាន') : '';
+  renderWidgets(total, dn, left);
 
   var by = $('byVillage');
   if (!dash.village && total) {
@@ -1694,12 +1847,12 @@ function renderDash() {
     if (isI) {
       tbl = '<table class="t5"><thead><tr><th>IRPG · Village</th><th>សរុប</th><th>ធ្វើបាន</th><th>Yes</th><th>No/<br>Resign</th><th>សល់</th></tr></thead><tbody>' +
         rows.map(function (r) {
-          return '<tr><td>' + esc(r.irpg) + ' · ' + esc(r.village) + '</td><td>' + numBtn(r.t, 'total', r) + '</td><td>' + numBtn(r.d, 'done', r) + '</td><td>' + numBtn(r.y, 'yes', r) + '</td><td>' + numBtn(r.n, 'nr', r) + '</td><td class="left">' + numBtn(r.t - r.d, 'left', r) + '</td></tr>';
+          return '<tr><td>' + esc(r.irpg) + ' · ' + esc(r.village) + '<div class="vbar"><i style="width:' + (r.t ? Math.round(r.d * 100 / r.t) : 0) + '%"></i></div></td><td>' + numBtn(r.t, 'total', r) + '</td><td>' + numBtn(r.d, 'done', r) + '</td><td>' + numBtn(r.y, 'yes', r) + '</td><td>' + numBtn(r.n, 'nr', r) + '</td><td class="left">' + numBtn(r.t - r.d, 'left', r) + '</td></tr>';
         }).join('') + '</tbody></table>';
     } else {
       tbl = '<table><thead><tr><th>IRPG · Village</th><th>សរុប</th><th>ធ្វើបាន</th><th>សល់</th></tr></thead><tbody>' +
         rows.map(function (r) {
-          return '<tr><td>' + esc(r.irpg) + ' · ' + esc(r.village) + '</td><td>' + numBtn(r.t, 'total', r) + '</td><td>' + numBtn(r.d, 'done', r) + '</td><td class="left">' + numBtn(r.t - r.d, 'left', r) + '</td></tr>';
+          return '<tr><td>' + esc(r.irpg) + ' · ' + esc(r.village) + '<div class="vbar"><i style="width:' + (r.t ? Math.round(r.d * 100 / r.t) : 0) + '%"></i></div></td><td>' + numBtn(r.t, 'total', r) + '</td><td>' + numBtn(r.d, 'done', r) + '</td><td class="left">' + numBtn(r.t - r.d, 'left', r) + '</td></tr>';
         }).join('') + '</tbody></table>';
     }
     by.innerHTML = collapsible('vil', '🏘️ តាមភូមិ By village', rows.length, tbl);
