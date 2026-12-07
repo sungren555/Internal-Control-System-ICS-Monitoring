@@ -441,6 +441,17 @@ header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-siz
 .vbar{height:5px;border-radius:99px;background:var(--track);margin-top:4px;overflow:hidden}
 .vbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7)}
 #byVillage{margin-top:12px}
+/* ---------- top search button + search window ---------- */
+#formCard .card-h{flex-wrap:wrap}
+.findbtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--c);background:var(--c-soft);color:var(--ct);font:inherit;font-weight:700;cursor:pointer}
+.findbox{height:92vh;max-height:100%}
+.findin{padding:10px 10px 0}
+.findbody{overflow:auto;padding:10px;flex:1}
+.findbody h3{margin:16px 0 4px;font-size:16px;color:var(--ct)}
+.findbody .btns{margin-top:14px}
+/* ---------- farmer already recorded: information in red ---------- */
+.farmer.isdone{border-color:var(--no-t)!important}
+.farmer.isdone dl dt,.farmer.isdone dl dd{color:var(--no-t)!important}
 </style>
 <link rel="stylesheet" href="neon.css">
 </head>
@@ -474,7 +485,8 @@ header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-siz
 <main>
 <div class="col" id="colL">
   <section class="card" id="formCard">
-    <div class="card-h"><span class="pill"></span><h2 id="formTitle">ICS-I</h2></div>
+    <div class="card-h"><span class="pill"></span><h2 id="formTitle">ICS-I</h2>
+      <button type="button" class="findbtn" id="findBtn">🔍 ស្វែងរក Search</button></div>
     <div id="editBar" class="editbar hidden"><span>✏️ កំពុងកែកំណត់ត្រា <b id="editTxt"></b></span><button type="button" id="editCancel">បោះបង់</button></div>
 
     <div class="grp"><span class="n">1</span>📍 ពេលវេលា និងទីតាំង <small>When &amp; where</small></div>
@@ -500,12 +512,6 @@ header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-siz
     </div>
 
     <div class="grp"><span class="n">2</span>👨‍🌾 កសិករ <small>Farmer</small></div>
-    <button type="button" class="coll" style="margin-top:6px" data-coll="sf" aria-expanded="false"><span>🔍 ស្វែងរកកសិករ Search</span><span class="chev">▸</span></button>
-    <div class="collbody hidden">
-      <label for="fSearch" style="margin-top:8px"><small style="font-weight:400;color:var(--guide)">ID · ឈ្មោះប្តី · ឈ្មោះប្រពន្ធ</small></label>
-      <input id="fSearch" type="search" autocomplete="off" placeholder="ស្វែងរក ID ឬឈ្មោះ…">
-      <div class="sres hidden" id="searchRes"></div>
-    </div>
     <label for="fCode">🆔 លេខកូដគ្រួសារ Family_ID <em>*</em></label>
     <input id="fCode" list="codeList" autocomplete="off" autocapitalize="characters" placeholder="ឧ. BM001 ឬ 1">
     <datalist id="codeList"></datalist>
@@ -643,12 +649,6 @@ header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-siz
 
   <section class="card" id="dashCard">
     <div class="card-h"><span class="pill"></span><h2 id="dashTitle">របាយការណ៍ Progress</h2></div>
-    <button type="button" class="coll" data-coll="sd" aria-expanded="false"><span>🔍 ស្វែងរកកសិករ Search</span><span class="chev">▸</span></button>
-    <div class="collbody hidden">
-      <label for="dSearch" class="srch-l"><small>ID · Hus_Eng · Wif_Eng — មើលថាធ្វើរួចឬនៅ</small></label>
-      <input id="dSearch" type="search" autocomplete="off" placeholder="ស្វែងរក ID ឬឈ្មោះ…">
-      <div class="sres hidden" id="dSearchRes"></div>
-    </div>
     <div id="keyWrap" class="hidden">
       <button type="button" class="coll" data-coll="sk" aria-expanded="false"><span>🔑 Interview Key · Reject តាម Server</span><span class="chev">▸</span></button>
       <div class="collbody hidden">
@@ -711,6 +711,13 @@ header select.yearsel{min-height:34px;height:34px;padding:0 26px 0 10px;font-siz
   <div id="mapLg" class="maplg"></div>
 </div>
 
+<div id="findOv" class="thov hidden" role="dialog" aria-modal="true" aria-label="Search farmer">
+  <div class="thbox findbox">
+    <div class="thhd"><div><b>🔍 ស្វែងរកកសិករ Search</b><small>ID · ឈ្មោះប្តី · ឈ្មោះប្រពន្ធ</small></div><button type="button" id="findClose" aria-label="Close">✕</button></div>
+    <div class="findin"><input id="findIn" type="search" autocomplete="off" placeholder="ស្វែងរក ID ឬឈ្មោះ…"></div>
+    <div class="findbody" id="findBody"></div>
+  </div>
+</div>
 <div id="thOv" class="thov hidden" role="dialog" aria-modal="true">
   <div class="thbox">
     <div class="thhd"><div><b id="thTitle"></b><small id="thSub"></small></div><button type="button" id="thClose" aria-label="បិទ">✕</button></div>
@@ -1009,7 +1016,6 @@ function refreshCodes() {
     return '<option value="' + esc(x.code) + '">' + esc(x.hus + (x.wife ? ' / ' + x.wife : '')) + '</option>';
   }).join('') : '';
   matchFarmer();
-  renderSearch();
 }
 function pickList(q, strict) {
   var done = doneSet(cur), qq = String(q || '').toLowerCase();
@@ -1027,7 +1033,7 @@ function pickList(q, strict) {
   return items.length ? html : '';
 }
 /* ---------- parcels (ICS-I) and plots (ICS-II) with the 👁 button ---------- */
-var ixCache = {}, eyeOpen = {};
+var ixCache = {}, eyeOpen = {}, eyeFor = '';
 function groupBy(name) {
   var src = data[name] || [], c = ixCache[name];
   if (!c || c.src !== src) {
@@ -1284,7 +1290,7 @@ function closeMap() { $('mapOv').classList.add('hidden'); }
 
 function eyeBlock(kind, code) {
   var rows = groupBy(kind)[up(code)] || [], land = kind === 'land';
-  var key = kind + ':' + up(code), open = (key in eyeOpen) ? !!eyeOpen[key] : kind === 'plots';   // plots start open (they are tappable in ICS-II)
+  var key = kind + ':' + up(code), open = !!eyeOpen[key];   // closed until the eye is tapped
   var total = rows.reduce(function (t, r) { return t + numOf(land ? r.area : r.planted); }, 0);
   var label = land ? '🗺️ ក្បាលដី Parcel' : '🌱 ចំណែកដាំ Plot';
   var txt = rows.length + (land ? ' ក្បាល' : ' plot') + (total ? ' · ' + fmtNum(total) + ' ha' : '');
@@ -1312,7 +1318,9 @@ function eyeBlock(kind, code) {
 function matchFarmer() {
   var v = up($('fCode').value);
   form.code = v; form.farmer = null;
+  if (v !== eyeFor) { eyeOpen = {}; eyeFor = v; }   // new ID: close the eye again
   var box = $('farmerBox');
+  box.classList.remove('isdone');
   if (!form.village) { box.innerHTML = '<span class="none">ជ្រើសភូមិ រួចវាយ Family_ID</span>'; syncStatusField(); return; }
   if (!v) { box.innerHTML = pickList('') || '<span class="none">វាយ Family_ID ដើម្បីបង្ហាញឈ្មោះ</span>'; syncStatusField(); return; }
   var list = candidates();
@@ -1329,6 +1337,7 @@ function matchFarmer() {
   form.farmer = hit;
   if (!form.thresh || form.thresh.code !== up(hit.code)) form.thresh = { code: up(hit.code), plots: {} };
   var isDone = doneSet(cur).has(up(hit.code)) && !(form.editId && queue.some(function (q) { return q.id === form.editId && up(q.code) === up(hit.code); }));
+  box.classList.toggle('isdone', isDone);
   var ex = cur === 'ICS-I' ? eyeBlock('land', hit.code) : cur === 'ICS-II' ? eyeBlock('plots', hit.code) : null;
   box.innerHTML = (isDone ? '<div class="rec">បានកត់ត្រារួចហើយ · Already recorded</div>' : '') + '<dl><dt>Family_ID</dt><dd>' + esc(hit.code) + '</dd>' +
     '<dt>ប្តី Husband</dt><dd>' + esc(hit.hus || '-') + '</dd>' +
@@ -1454,7 +1463,6 @@ function applySection() {
   form = { date: today(), inspector: st.inspector || '', irpg: st.irpg || '', village: st.village || '',
            code: '', farmer: null, status: '', compliance: '', extra: '', note: '', thresh: { code: '', plots: {} } };
   $('fDate').value = form.date;
-  $('fSearch').value = ''; $('dSearch').value = '';
   $('fCode').value = '';
   $('fNote').value = '';
   $('fStatus').value = '';
@@ -1862,7 +1870,6 @@ function renderDash() {
   } else by.innerHTML = '';
 
   renderDetail(list, done);
-  renderTrack('dSearch', 'dSearchRes');
   renderKeys();
 }
 function recInfo(sec) {
@@ -2107,46 +2114,70 @@ function renderTrack(inId, boxId) {
   box.classList.remove('hidden');
 }
 
-/* ---------- search farmers (ID / husband / wife) ---------- */
-function renderSearch() {
-  var box = $('searchRes'), raw = $('fSearch').value.trim().toLowerCase();
-  if (raw.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-  var tokens = raw.split(/\s+/).filter(Boolean);
-  var list = sourceList(cur), done = doneSet(cur), info = recInfo(cur), names = {};
-  data.farmers.forEach(function (f) { names[up(f.code)] = [f.husKh, f.husEn, f.wifeKh, f.wifeEn].join(' '); });
-  var hits = list.filter(function (x) {
-    var hay = [x.code, x.hus, x.wife, names[up(x.code)] || ''].join(' ').toLowerCase();
+/* ---------- search window: one search that shows everything about a farmer ---------- */
+function findHits(raw) {
+  var tokens = raw.toLowerCase().split(/\s+/).filter(Boolean);
+  return data.farmers.filter(function (f) {
+    var hay = [f.code, f.husKh, f.husEn, f.wifeKh, f.wifeEn].join(' ').toLowerCase();
     return tokens.every(function (t) { return hay.indexOf(t) >= 0; });
   });
-  if (!hits.length) {
-    var inReg = cur !== 'ICS-I' && data.farmers.some(function (f) {
-      var hay = [f.code, f.husKh, f.husEn, f.wifeKh, f.wifeEn].join(' ').toLowerCase();
-      return tokens.every(function (t) { return hay.indexOf(t) >= 0; });
-    });
-    box.innerHTML = '<div class="sr-note">' + (inReg ? 'មានក្នុងបញ្ជីកសិករ ប៉ុន្តែមិនទាន់ជាប់ ' + (cur === 'ICS-II' ? 'ICS-I' : 'ICS-II') + ' (Compliance = Yes) — មិនអាចកត់ត្រាបានទេ។'
-      : 'រកមិនឃើញ' + (cur === 'ICS-I' ? '' : ' ក្នុងបញ្ជី ' + (cur === 'ICS-II' ? 'ICS-I' : 'ICS-II') + ' (Compliance = Yes)')) + '។</div>';
-    box.classList.remove('hidden'); return;
-  }
-  box.innerHTML = hits.slice(0, 8).map(function (x) {
-    var k = up(x.code), r = info[k], badge, sub = '';
-    if (done.has(k)) {
-      if (r && r.pending) badge = '<span class="tag Fallow">រង់ចាំផ្ញើ</span>';
-      else badge = '<span class="tag ' + esc(r && r.compliance ? r.compliance : 'Yes') + '">✓ ' + esc(r && r.compliance ? r.compliance : 'Done') + '</span>';
-      if (r) sub = [r.inspector, r.date].filter(Boolean).join(' · ');
-    } else badge = '<span class="tag info">មិនទាន់ធ្វើ</span>';
-    return '<button type="button" class="sr" data-code="' + esc(x.code) + '"><span class="n"><b>' + esc(x.code) + '</b> ' + esc(x.hus) +
-      (x.wife && x.wife !== 'Widower' ? ' / ' + esc(x.wife) : '') +
-      '<small>' + esc(x.irpg) + ' · ' + esc(x.village) + (sub ? ' · ' + esc(sub) : '') + '</small></span>' + badge + '</button>';
-  }).join('') + (hits.length > 8 ? '<div class="sr-note">… និង ' + (hits.length - 8) + ' ទៀត — វាយអោយច្បាស់ជាងនេះ។</div>' : '');
-  box.classList.remove('hidden');
 }
+function renderFind() {
+  var box = $('findBody'), raw = $('findIn').value.trim();
+  if (raw.length < 2) { box.innerHTML = '<p class="hint">វាយយ៉ាងតិច ២ តួអក្សរ។</p>'; return; }
+  var hits = findHits(raw);
+  if (!hits.length) { box.innerHTML = '<p class="hint">រកមិនឃើញក្នុងបញ្ជីកសិករ។</p>'; return; }
+  var exact = hits.filter(function (f) { return up(f.code) === up(raw); })[0];
+  if (exact || hits.length === 1) { showFind((exact || hits[0]).code); return; }
+  var m1 = ics1Map(), m2 = mapBy(data.ics2), m3 = mapBy(data.ics3);
+  var p1 = pendMap('ICS-I'), p2 = pendMap('ICS-II'), p3 = pendMap('ICS-III');
+  box.innerHTML = '<div class="sres">' + hits.slice(0, 30).map(function (f) {
+    var k = up(f.code), wife = f.wifeEn || f.wifeKh || '';
+    return '<button type="button" class="sr" data-find="' + esc(f.code) + '"><span class="n"><b>' + esc(f.code) + '</b> ' + esc(f.husEn || f.husKh || '') +
+      (wife && wife !== 'Widower' ? ' / ' + esc(wife) : '') + '<small>' + esc(f.irpg) + ' · ' + esc(f.village) + '</small>' +
+      '<span class="chips">' + stageTag('ICS-I', m1[k], p1[k]) + stageTag('ICS-II', m2[k], p2[k]) + stageTag('ICS-III', m3[k], p3[k]) + '</span></span></button>';
+  }).join('') + (hits.length > 30 ? '<div class="sr-note">… និង ' + (hits.length - 30) + ' ទៀត — វាយអោយច្បាស់ជាងនេះ។</div>' : '') + '</div>';
+}
+function showFind(code) {
+  var f = data.farmers.filter(function (x) { return up(x.code) === up(code); })[0];
+  if (!f) return;
+  var k = up(f.code);
+  function dl(rows) { return '<dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'; }
+  function names(a, b) { return esc([a, b].filter(Boolean).join(' · ') || '-'); }
+  function stage(label, r, p) {
+    var rec = r || p;
+    return [label, stageTag(label, r, p) + (rec ? ' <small>' + esc([rec.inspector, rec.date].filter(Boolean).join(' · ')) + '</small>' : '')];
+  }
+  var land = groupBy('land')[k] || [], plots = groupBy('plots')[k] || [];
+  var can = sourceList(cur).some(function (x) { return up(x.code) === k; });
+  $('findBody').innerHTML = '<div class="farmer" style="margin-top:0">' +
+    dl([['Family_ID', esc(f.code)], ['ប្តី Husband', names(f.husEn, f.husKh)], ['ប្រពន្ធ Wife', names(f.wifeEn, f.wifeKh)],
+        ['IRPG', esc(f.irpg || '-')], ['ភូមិ Village', esc(f.village || '-')], ['ឆ្នាំចូលរួម Year', esc(f.yearJoin || '-')],
+        ['កម្រិត Level', esc(f.level || '-')], ['ស្ថានភាព Status', esc(f.status || '-')],
+        stage('ICS-I', ics1Map()[k], pendMap('ICS-I')[k]), stage('ICS-II', mapBy(data.ics2)[k], pendMap('ICS-II')[k]),
+        stage('ICS-III', mapBy(data.ics3)[k], pendMap('ICS-III')[k])]) + '</div>' +
+    '<h3>🗺️ ក្បាលដី Parcel (' + land.length + ')</h3><ul class="pc">' + land.map(function (r) {
+      return '<li><div class="pt"><button type="button" class="pbtn"' + mapAttrs(r) + '>🗺️ Parcel_No: ' + esc(r.parcel || '-') + '</button><span>' + esc(r.area || '-') + ' ha</span></div><small>' +
+        [esc(r.loc), esc(r.date || r.year), geoBtn(r)].filter(Boolean).join(' · ') + '</small></li>';
+    }).join('') + '</ul>' +
+    '<h3>🌱 ចំណែកដាំ Plot (' + plots.length + ')</h3><ul class="pc">' + plots.map(function (r) {
+      return '<li><div class="pt"><b>Plot ' + esc(r.plot || '-') + '</b><span>' + esc(r.planted || '-') + ' ha</span></div><small>' +
+        [esc(r.variety), esc(r.type), esc(r.status), r.yield ? 'ទិន្នផលរំពឹង ' + esc(r.yield) : ''].filter(Boolean).join(' · ') + '</small></li>';
+    }).join('') + '</ul>' + seedBlock(f) +
+    '<div class="btns">' + (can ? '<button type="button" class="btn primary" data-go="' + esc(f.code) + '">✏️ បើកក្នុងទម្រង់ ' + cur + '</button>'
+      : '<p class="hint">មិនទាន់អាចកត់ត្រាក្នុង ' + cur + ' បានទេ (មិនទាន់ជាប់ដំណាក់កាលមុន)។</p>') +
+    '<button type="button" class="btn ghost" data-back="1">← លទ្ធផលស្វែងរក</button></div>';
+  $('findBody').scrollTop = 0;
+}
+function openFind() { $('findIn').value = ''; renderFind(); $('findOv').classList.remove('hidden'); $('findIn').focus(); }
+function closeFind() { $('findOv').classList.add('hidden'); }
 function pickSearch(code) {
   var x = sourceList(cur).filter(function (f) { return up(f.code) === up(code); })[0];
   if (!x) return;
   form.irpg = x.irpg; form.village = x.village;
   $('fCode').value = x.code;
   refreshIrpg(); rememberSticky();
-  $('fSearch').value = ''; renderSearch();
+  closeFind();
   $('farmerBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
@@ -2467,7 +2498,7 @@ $('farmerBox').addEventListener('click', function (e) {
   var eb = e.target.closest('[data-eye]');
   if (eb) {
     var k = eb.dataset.eye + ':' + up(eb.dataset.code);
-    eyeOpen[k] = !((k in eyeOpen) ? eyeOpen[k] : k.indexOf('plots:') === 0);
+    eyeOpen[k] = !eyeOpen[k];
     eb.setAttribute('aria-expanded', eyeOpen[k] ? 'true' : 'false');
     var body = $('farmerBox').querySelector('.eyebody'); if (body) body.classList.toggle('hidden', !eyeOpen[k]);
     return;
@@ -2490,8 +2521,17 @@ $('thBody').addEventListener('keydown', function (e) {
   var all = Array.prototype.slice.call($('thBody').querySelectorAll('input')), n = all.indexOf(e.target);
   if (n < all.length - 1) all[n + 1].focus(); else e.target.blur();
 });
-$('fSearch').oninput = renderSearch;
-$('searchRes').addEventListener('click', function (e) { var b = e.target.closest('.sr'); if (b) pickSearch(b.dataset.code); });
+$('findBtn').onclick = openFind;
+$('findClose').onclick = closeFind;
+$('findIn').oninput = renderFind;
+$('findOv').addEventListener('click', function (e) {
+  if (e.target === $('findOv')) { closeFind(); return; }
+  var t = e.target.closest('[data-map],[data-find],[data-go],[data-back]'); if (!t) return;
+  if (t.dataset.map) openParcelMap(t.dataset.code, t.dataset.parcel, t.dataset.geo, t.dataset.area);
+  else if (t.dataset.find) showFind(t.dataset.find);
+  else if (t.dataset.go) pickSearch(t.dataset.go);
+  else { $('findIn').value = ''; renderFind(); $('findIn').focus(); }
+});
 $('fStatus').onchange = function () { form.status = this.value; };
 $('dIrpg').onchange = function () { dash.irpg = this.value; dash.village = ''; detail = null; renderDash(); };
 $('dVillage').onchange = function () { dash.village = this.value; detail = null; renderDash(); };
@@ -2528,7 +2568,6 @@ function flTableClick(e) {
 }
 $('flLevels').addEventListener('click', flTableClick);
 $('flVillages').addEventListener('click', flTableClick);
-$('dSearch').oninput = function () { renderTrack('dSearch', 'dSearchRes'); };
 $('fdSearch').oninput = function () { renderTrack('fdSearch', 'fdSearchRes'); };
 $('seedOpenBtn').onclick = function () { setSeedView(true); };
 $('seedBackBtn').onclick = function () { setSeedView(false); renderFarmers(); window.scrollTo(0, 0); };
