@@ -274,6 +274,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     draft.code = c; saveDraft();
     var f = farmers[c], hint = $('fhint');
     $('hus').classList.remove('ncmsg');
+    if ($('msg').getAttribute('data-nc')) { $('msg').textContent = ''; $('msg').removeAttribute('data-nc'); }   // clear an old NC warning left under the buttons
     if (!c) { $('hus').textContent = '—'; $('wif').textContent = '—'; hint.textContent = ''; hint.className = 'hint'; return; }
     if (isNc(c)) { $('hus').textContent = NC_MSG; $('hus').classList.add('ncmsg'); $('wif').textContent = '—'; hint.textContent = ''; hint.className = 'hint'; return; }
     if (f) { $('hus').textContent = f.h || '—'; $('wif').textContent = f.w || '—'; hint.textContent = '✓ រកឃើញគ្រួសារ'; hint.className = 'hint'; }
@@ -341,7 +342,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   }
   $('vtog').onclick = function () { view = view === 'table' ? 'chips' : 'table'; jset('rw_view', view); ed = -1; render(); };
   function addSack() {
-    if (isNc($('code').value)) { msg(NC_MSG, true); $('code').focus(); return; }
+    if (isNc($('code').value)) { msgNc(NC_MSG); $('code').focus(); return; }
     var v = parseFloat($('wt').value);
     if (!(v > 0)) { $('wt').focus(); return; }
     draft.sacks.push(Math.round(v * 100) / 100);
@@ -378,12 +379,13 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   });
 
   // ---------- save offline ----------
-  function msg(t, bad) { var m = $('msg'); m.textContent = t || ''; m.style.color = bad ? 'var(--warn)' : 'var(--acc)'; }
+  function msg(t, bad) { var m = $('msg'); m.removeAttribute('data-nc'); m.textContent = t || ''; m.style.color = bad ? 'var(--warn)' : 'var(--acc)'; }
+  function msgNc(t) { msg(t, true); $('msg').setAttribute('data-nc', '1'); }   // NC warning: removed again as soon as another code is typed
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   $('save').onclick = function () {
     var c = $('code').value.trim().toUpperCase();
     if (!c) { msg('សូមវាយលេខកូដគ្រួសារ', true); $('code').focus(); return; }
-    if (isNc(c)) { msg(c + ' ' + NC_MSG, true); $('code').focus(); return; }
+    if (isNc(c)) { msgNc(c + ' ' + NC_MSG); $('code').focus(); return; }
     if (!$('cat').value) { msg('សូមជ្រើសរើសពូជស្រូវ', true); $('cat').focus(); return; }
     if (!draft.sacks.length) { msg('មិនទាន់មានបេស្រូវ', true); $('wt').focus(); return; }
     var f = farmers[c] || {};
