@@ -227,7 +227,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 <script>
 (function () {
   var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw00uMO30du1WjM4Zl0WZtrwN_lSsfZ1u4HLwJGPXOaLZP6erVHQz4lcsS6QMTRyoOu/exec';  // same Web App as ICS Monitoring
-  var K = { url: 'rw_url', farm: 'rw_farmers', pend: 'rw_pending', draft: 'rw_draft', theme: 'rice_theme' };
+  var K = { url: 'rw_url', farm: 'rw_farmers', nc: 'rw_nc', pend: 'rw_pending', draft: 'rw_draft', theme: 'rice_theme' };
   function jget(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
@@ -245,6 +245,10 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 
   // ---------- state ----------
   var farmers = {};                       // CODE -> {h, w}
+  var ncSet = {};                         // CODE -> true : in the ICS sheet "NC/Resign" = removed from the purchase list
+  (jget(K.nc, []) || []).forEach(function (c) { ncSet[String(c).trim().toUpperCase()] = true; });
+  function isNc(c) { return !!ncSet[String(c || '').trim().toUpperCase()]; }
+  var NC_MSG = '⛔ ស្ថិតក្នុង NC/Resign — ត្រូវបានដកចេញពីបញ្ជីទិញ មិនអាចថ្លឹងបានទេ';
   var draft = jget(K.draft, { code: '', cat: '', sacks: [] });
   var pending = jget(K.pend, []);
   var ed = -1;                            // index being edited
@@ -254,9 +258,12 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   function setFarmers(arr) {
     farmers = {};
     var dl = $('codes'), html = '';
-    (arr || []).forEach(function (f) { farmers[String(f.c).toUpperCase()] = { h: f.h, w: f.w }; html += '<option value="' + esc(f.c) + '">'; });
+    (arr || []).forEach(function (f) {
+      if (isNc(f.c)) return;                // NC/Resign farmers are not offered and cannot be found by typing the ID
+      farmers[String(f.c).toUpperCase()] = { h: f.h, w: f.w }; html += '<option value="' + esc(f.c) + '">';
+    });
     dl.innerHTML = html;
-    $('fcount').textContent = 'កសិករក្នុង cache៖ ' + Object.keys(farmers).length + ' គ្រួសារ';
+    $('fcount').textContent = 'កសិករក្នុង cache៖ ' + Object.keys(farmers).length + ' គ្រួសារ' + (Object.keys(ncSet).length ? ' · ដកចេញ NC/Resign ' + Object.keys(ncSet).length : '');
   }
   function saveDraft() { jset(K.draft, draft); }
 
@@ -266,6 +273,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     draft.code = c; saveDraft();
     var f = farmers[c], hint = $('fhint');
     if (!c) { $('hus').textContent = '—'; $('wif').textContent = '—'; hint.textContent = ''; hint.className = 'hint'; return; }
+    if (isNc(c)) { $('hus').textContent = '—'; $('wif').textContent = '—'; hint.textContent = NC_MSG; hint.className = 'hint bad'; return; }
     if (f) { $('hus').textContent = f.h || '—'; $('wif').textContent = f.w || '—'; hint.textContent = '✓ រកឃើញគ្រួសារ'; hint.className = 'hint'; }
     else {
       $('hus').textContent = '—'; $('wif').textContent = '—';
@@ -331,6 +339,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   }
   $('vtog').onclick = function () { view = view === 'table' ? 'chips' : 'table'; jset('rw_view', view); ed = -1; render(); };
   function addSack() {
+    if (isNc($('code').value)) { msg(NC_MSG, true); $('code').focus(); return; }
     var v = parseFloat($('wt').value);
     if (!(v > 0)) { $('wt').focus(); return; }
     draft.sacks.push(Math.round(v * 100) / 100);
@@ -372,6 +381,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   $('save').onclick = function () {
     var c = $('code').value.trim().toUpperCase();
     if (!c) { msg('សូមវាយលេខកូដគ្រួសារ', true); $('code').focus(); return; }
+    if (isNc(c)) { msg(c + ' ' + NC_MSG, true); $('code').focus(); return; }
     if (!$('cat').value) { msg('សូមជ្រើសរើសពូជស្រូវ', true); $('cat').focus(); return; }
     if (!draft.sacks.length) { msg('មិនទាន់មានបេស្រូវ', true); $('wt').focus(); return; }
     var f = farmers[c] || {};
@@ -503,7 +513,14 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     if (!url || !navigator.onLine) { if (manual) $('fcount').textContent = !url ? 'សូមបញ្ចូល URL ជាមុន' : 'មិនមាន internet'; return; }
     fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=rice_farmers&t=' + Date.now(), { redirect: 'follow' })
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (j && j.ok) { jset(K.farm, j.farmers); setFarmers(j.farmers); lookup(); infoChanged(); } })
+      .then(function (j) {
+        if (j && j.ok) {
+          if (j.ncOk !== false && Array.isArray(j.nc)) {   // keep the previous NC list when the server could not read the NC/Resign tab
+            ncSet = {}; j.nc.forEach(function (c) { ncSet[String(c).trim().toUpperCase()] = true; }); jset(K.nc, j.nc);
+          }
+          jset(K.farm, j.farmers); setFarmers(j.farmers); lookup(); infoChanged();
+        }
+      })
       .catch(function () { if (manual) $('fcount').textContent = 'ទាញបញ្ជីមិនបាន'; });
   }
   $('saveurl').onclick = function () { jset(K.url, $('url').value.trim()); loadFarmers(true); };
@@ -603,7 +620,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     else if (t.dataset.use) {
       var c = up(t.dataset.use);
       if (draft.sacks.length && up(draft.code) !== c && !confirm('មានបេកំពុងវាយសម្រាប់កូដ ' + (draft.code || '—') + '។ ប្តូរទៅ ' + c + ' ដែរឬទេ?')) return;
-      $('code').value = c; lookup(); showEdit(); closeFind(); infoChanged();
+      $('code').value = c; lookup(); showEdit(); closeFind(); infoChanged();   // lookup() shows the NC/Resign warning if needed
     } else { $('fq').value = ''; renderFind(); $('fq').focus(); }
   });
 
