@@ -110,6 +110,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 .vinfo .note{color:var(--muted);font-size:11px}
 :root[data-theme="dark"] .vinfo .loan{color:#fbbf24}
 :root[data-theme="dark"] .vinfo .got{color:#2dd4bf}
+.box b.ncmsg{display:block;font-size:14px;line-height:1.4;font-weight:700;color:var(--warn,#ff8f86)}
 </style>
 <link rel="stylesheet" href="neon.css">
 </head>
@@ -272,8 +273,9 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     var c = $('code').value.trim().toUpperCase();
     draft.code = c; saveDraft();
     var f = farmers[c], hint = $('fhint');
+    $('hus').classList.remove('ncmsg');
     if (!c) { $('hus').textContent = '—'; $('wif').textContent = '—'; hint.textContent = ''; hint.className = 'hint'; return; }
-    if (isNc(c)) { $('hus').textContent = '—'; $('wif').textContent = '—'; hint.textContent = NC_MSG; hint.className = 'hint bad'; return; }
+    if (isNc(c)) { $('hus').textContent = NC_MSG; $('hus').classList.add('ncmsg'); $('wif').textContent = '—'; hint.textContent = ''; hint.className = 'hint'; return; }
     if (f) { $('hus').textContent = f.h || '—'; $('wif').textContent = f.w || '—'; hint.textContent = '✓ រកឃើញគ្រួសារ'; hint.className = 'hint'; }
     else {
       $('hus').textContent = '—'; $('wif').textContent = '—';
