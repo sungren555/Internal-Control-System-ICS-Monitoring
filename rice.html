@@ -105,6 +105,8 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 .vinfo{margin-top:10px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12px;line-height:1.7}
 .vinfo .loan{color:#b45309;font-weight:700}
 .vinfo .got{color:#0f766e;font-weight:700}
+.vinfo .sale{color:#6d28d9;font-weight:700}
+:root[data-theme="dark"] .vinfo .sale{color:#c4b5fd}
 .vinfo .note{color:var(--muted);font-size:11px}
 :root[data-theme="dark"] .vinfo .loan{color:#fbbf24}
 :root[data-theme="dark"] .vinfo .got{color:#2dd4bf}
@@ -114,7 +116,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v44</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v45</small></h1>
     <div class="r">
       <button class="ibtn" id="findbtn" type="button" aria-label="ស្វែងរកកសិករ Search">🔍</button>
       <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
@@ -640,9 +642,16 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     }
     var cache = jget('rw_thresh_' + yr(), null);
     if (cache) {
-      var rows = cache.rows[c] || {}, kg = 0, names = [];
-      Object.keys(rows).forEach(function (n) { if (groupOf(n) === v.g) { kg += rows[n]; names.push(n); } });
-      h += '<div class="got">🌾 បោកបានសរុប៖ ' + (names.length ? Math.round(kg * 100) / 100 + ' kg' : 'មិនទាន់មានកំណត់ត្រា') + '</div>';
+      var rows = cache.rows[c] || {}, more = cache.more && (cache.more[c] || {}), kg = 0, sum = [0, 0, 0], names = [];
+      Object.keys(rows).forEach(function (n) {
+        if (groupOf(n) !== v.g) return;
+        kg += rows[n]; names.push(n);
+        if (more && more[n]) sum = sum.map(function (x, i) { return x + more[n][i]; });
+      });
+      var r2 = function (x) { return Math.round(x * 100) / 100; };
+      h += '<div class="got">🌾 បោកបានសរុប៖ ' + (names.length ? (more ? r2(sum[0]) + ' បេ · ' : '') + r2(kg) + ' kg' : 'មិនទាន់មានកំណត់ត្រា') + '</div>';
+      if (names.length) h += more ? '<div class="sale">🏷️ ទុកលក់៖ ' + r2(sum[1]) + ' បេ · ' + r2(sum[2]) + ' kg</div>'
+        : '<div class="note">⚠️ ត្រូវ update RiceThresh.gs ដើម្បីមើលចំនួនបេ និងទុកលក់</div>';
       if (v.g === 'white' && names.length) h += '<div class="note">' + esc(names.join(', ')) + '</div>';
       h += '<div class="note">ទិន្នន័យ ' + esc(new Date(cache.at).toLocaleString()) + '</div>';
     }
@@ -659,7 +668,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok || !j.rows) throw new Error('Apps Script មិនទាន់ update សម្រាប់ Threshing record');
-        jset('rw_thresh_' + y, { at: Date.now(), rows: j.rows }); thErr = '';
+        jset('rw_thresh_' + y, { at: Date.now(), rows: j.rows, more: j.more }); thErr = '';
       })
       .catch(function (e) { thErr = e.message && e.message.indexOf('Apps') === 0 ? e.message : 'ទាញ Threshing record មិនបាន'; })
       .then(function () { thBusy = false; showInfo(); });
