@@ -116,7 +116,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v46</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v47</small></h1>
     <div class="r">
       <button class="ibtn" id="findbtn" type="button" aria-label="ស្វែងរកកសិករ Search">🔍</button>
       <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
@@ -609,10 +609,10 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 
   // ---------- seed borrowed + threshed total for the chosen paddy ----------
   var VAR = {   // paddy option -> variety group and seed-loan columns
-    'Certified Seed': { g: 'pr', seed: ['prc'] },
+    'Certified Seed': { g: 'cert', seed: ['prc'] },
     'Foundation Seed - Phka Rumduol': { g: 'fpr', seed: [] },
     'Foundation Seed - Red Jasmine': { g: 'frj', seed: [] },
-    'Phka Rumduol': { g: 'pr', seed: ['prn', 'prc'] },
+    'Phka Rumduol': { g: 'pr', seed: ['prn'] },
     'Red Jasmine': { g: 'rj', seed: ['rjn', 'rjh'] },
     'White Rice': { g: 'white', seed: [] }
   };
@@ -625,6 +625,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
       if (/ក្រហម|redjasmine/.test(t)) return 'frj';
       return /ផ្ការំដួល|phkarumduol/.test(t) ? 'fpr' : 'foundation';
     }
+    if (/certified|បញ្ជាក់/.test(t)) return 'cert';   // certified seed is its own paddy too
     if (t.indexOf('ដំណើប') >= 0 || t.indexOf('sticky') >= 0) return 'sticky';
     if (t.indexOf('រំដួលក្រហម') >= 0 || t.indexOf('redjasmine') >= 0) return 'rj';
     if (t.indexOf('ផ្ការំដួល') >= 0 || t.indexOf('phkarumduol') >= 0) return 'pr';
@@ -638,17 +639,18 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     var f = (d.farmers || []).filter(function (x) { return up(x.code) === c; })[0];
     if ((!f || f.seed === undefined) && !seedTried && navigator.onLine) { seedTried = true; fdata = d; fyear = yr(); refreshIcs(); }
     var h = '';
-    if (v.g === 'fpr' || v.g === 'frj') {   // foundation seed: show only when a foundation record exists
-      var saved = jget('rw_thresh_' + yr(), null);
-      if (!saved || !Object.keys(saved.rows[c] || {}).some(function (n) { return groupOf(n) === v.g; })) { box.hidden = true; return; }
-    }
-    if (v.seed.length) {
+    var special = v.g === 'cert' || v.g === 'fpr' || v.g === 'frj';   // certified / foundation: show only what is really recorded
+    var saved = jget('rw_thresh_' + yr(), null);
+    var hasThresh = !!saved && Object.keys(saved.rows[c] || {}).some(function (n) { return groupOf(n) === v.g; });
+    var hasLoan = v.seed.some(function (k) { return f && f.seed && parseFloat(String(f.seed[k] || '').replace(/,/g, '')) > 0; });
+    if (special && !hasThresh && !hasLoan) { box.hidden = true; return; }
+    if (v.seed.length && (!special || hasLoan)) {
       var loans = !f || f.seed === undefined ? [] : v.seed.filter(function (k) { return parseFloat(String(f.seed[k] || '').replace(/,/g, '')) > 0; });
       h += !f || f.seed === undefined ? '<div class="note">🌱 ខ្ចីពូជ៖ មិនទាន់មានទិន្នន័យ</div>'
         : loans.length ? loans.map(function (k) { return '<div class="loan">🌱 ខ្ចី ' + SEEDNAME[k] + '៖ ' + esc(f.seed[k]) + ' kg</div>'; }).join('')
         : '<div class="loan">🌱 ខ្ចីពូជ៖ មិនបានខ្ចី</div>';
     }
-    var cache = jget('rw_thresh_' + yr(), null);
+    var cache = special && !hasThresh ? null : saved;
     if (cache) {
       var rows = cache.rows[c] || {}, more = cache.more && (cache.more[c] || {}), kg = 0, sum = [0, 0, 0], names = [];
       Object.keys(rows).forEach(function (n) {
@@ -663,6 +665,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
       if (v.g === 'white' && names.length) h += '<div class="note">' + esc(names.join(', ')) + '</div>';
       h += '<div class="note">ទិន្នន័យ ' + esc(new Date(cache.at).toLocaleString()) + '</div>';
     }
+    if (special && !hasThresh) { box.innerHTML = h; box.hidden = false; return; }
     if (thErr) h += '<div class="note">⚠️ ' + esc(thErr) + '</div>';
     else if (!cache) h += '<div class="note">🌾 ' + (navigator.onLine ? 'កំពុងទាញ Threshing record…' : 'ត្រូវការ internet ដើម្បីទាញ Threshing record') + '</div>';
     box.innerHTML = h; box.hidden = false;
