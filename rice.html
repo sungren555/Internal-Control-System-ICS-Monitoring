@@ -33,11 +33,12 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
 .names .box{padding:5px 10px}
 .names .box small{font-size:11px;margin:0}
 .names .box b{font-size:14px}
-.bank{margin-top:8px;padding:6px 10px;border:1px dashed var(--line);border-radius:10px;font-size:12px;line-height:1.55}
+.bank{margin-top:8px;padding:5px 10px;border:1px dashed var(--line);border-radius:10px;font-size:12px;line-height:1.5}
 .bank .bk{color:#2563eb;font-weight:700}
-.bank .no{font-weight:700;letter-spacing:.3px;user-select:all}
+.bank .no{color:#b45309;font-weight:700;user-select:all}
 .bank .note{color:var(--muted);font-size:11px}
 :root[data-theme="dark"] .bank .bk{color:#93c5fd}
+:root[data-theme="dark"] .bank .no{color:#fbbf24}
 .box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .box small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
 .box b{font-size:15px;color:var(--acc);word-break:break-word}
@@ -123,7 +124,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v48</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v50</small></h1>
     <div class="r">
       <button class="ibtn" id="findbtn" type="button" aria-label="ស្វែងរកកសិករ Search">🔍</button>
       <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
