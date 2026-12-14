@@ -37,6 +37,9 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
 .bank .bk{color:#2563eb;font-weight:700}
 .bank .no{color:#b45309;font-weight:700;user-select:all}
 .bank .note{color:var(--muted);font-size:11px}
+.bank .tally{margin-top:3px;padding-top:3px;border-top:1px dotted var(--line)}
+.bank .tally b{color:#0f766e}
+:root[data-theme="dark"] .bank .tally b{color:#2dd4bf}
 :root[data-theme="dark"] .bank .bk{color:#93c5fd}
 :root[data-theme="dark"] .bank .no{color:#fbbf24}
 .box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -124,7 +127,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v50</small></h1>
+    <h1>🌾 Rice Weight Calculator <small style="font-size:11px;font-weight:400;color:var(--muted)">v51</small></h1>
     <div class="r">
       <button class="ibtn" id="findbtn" type="button" aria-label="ស្វែងរកកសិករ Search">🔍</button>
       <a class="ibtn sheetbtn" id="sheetlink" href="https://docs.google.com/spreadsheets/d/1VgJJkUjAxsSnsPjpaKImxEkzXxJ7CV6z2qVbnd6vnIA/edit?gid=1973794180#gid=1973794180" target="_blank" rel="noopener noreferrer" aria-label="បើក Google Sheet">📗 Sheet</a>
@@ -680,9 +683,15 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     box.innerHTML = h; box.hidden = false;
   }
   function showBank() {
-    var box = $('bank'), c = up($('code').value);
-    if (!farmers[c]) { box.hidden = true; return; }
-    var cache = jget('rw_thresh_' + yr(), null), h;
+    var box = $('bank'), c = up($('code').value), found = !!farmers[c];
+    var cache = jget('rw_thresh_' + yr(), null), h = '';
+    var tally = '';
+    if (cache && cache.acc) {   // how many bank accounts are in the Sheet (compare with the Portal)
+      var fam = Object.keys(cache.acc), rows = fam.reduce(function (n, k) { return n + cache.acc[k].length; }, 0);
+      tally = '<div class="note tally">📊 Bank ក្នុង Sheet៖ <b>' + fam.length + '</b> គ្រួសារ' + (rows !== fam.length ? ' · ' + rows + ' គណនី' : '') +
+        ' · ' + esc(new Date(cache.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) + '</div>';
+    }
+    if (!found) { box.innerHTML = tally; box.hidden = !tally; return; }
     if (!cache) h = '<div class="note">🏦 ' + (navigator.onLine ? 'កំពុងទាញ Bank account…' : 'ត្រូវការ internet ដើម្បីទាញ Bank account') + '</div>';
     else if (!cache.acc) h = '<div class="note">⚠️ ត្រូវ update RiceThresh.gs ដើម្បីមើល Bank account</div>';
     else {
@@ -692,7 +701,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
           esc(a[0] || '—') + (a[3] ? ' (' + esc(a[3]) + ')' : '') + '</div>';
       }).join('') : '<div class="note">🏦 មិនទាន់មាន Bank account ក្នុង Sheet</div>';
     }
-    box.innerHTML = h; box.hidden = false;
+    box.innerHTML = h + tally; box.hidden = false;
   }
   function loadThresh() {
     var y = yr();
