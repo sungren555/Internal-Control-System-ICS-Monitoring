@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rice Weight Calculator</title>
 <style>
-:root{--bg:#f3f5ee;--card:#ffffff;--card2:#f3f6f0;--input:#ffffff;--ink:#16221a;--muted:#5b675f;--line:#d9e0d6;--acc:#256b30;--accsoft:#e8f1e9;--chip:#e8f1e9;--chipline:#256b30;--btn:#256b30;--btnink:#fff;--red:#b91c1c;--warn:#b45309;--cf:#ffd9df;--cft:#7a1f33}
-:root[data-theme="dark"]{--bg:#0a0f1a;--card:#131b2e;--card2:#0f1626;--input:#1b2540;--ink:#e8eefb;--muted:#a9b6cf;--line:#27344f;--acc:#6fcf7e;--accsoft:#1f3023;--chip:#1f3023;--chipline:#6fcf7e;--btn:#2f8f4a;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24;--cf:#3b2030;--cft:#ffb8c8}
+:root{--bg:#f3f5ee;--card:#ffffff;--card2:#f3f6f0;--input:#ffffff;--ink:#16221a;--muted:#5b675f;--line:#d9e0d6;--acc:#256b30;--accsoft:#e8f1e9;--chip:#e8f1e9;--chipline:#256b30;--btn:#256b30;--btnink:#fff;--red:#b91c1c;--warn:#b45309;--cf:#ffd9df;--cft:#7a1f33;--tf:#dbeafe;--tft:#0b3a75;--tfl:#1d4ed8}
+:root[data-theme="dark"]{--bg:#0a0f1a;--card:#131b2e;--card2:#0f1626;--input:#1b2540;--ink:#e8eefb;--muted:#a9b6cf;--line:#27344f;--acc:#6fcf7e;--accsoft:#1f3023;--chip:#1f3023;--chipline:#6fcf7e;--btn:#2f8f4a;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24;--cf:#3b2030;--cft:#ffb8c8;--tf:#12365a;--tft:#8fd3ff;--tfl:#38bdf8}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Khmer","Khmer OS Battambang",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:12px 12px 40px}
@@ -76,7 +76,8 @@ select{appearance:auto;cursor:pointer}
 .gt td.ed{padding:2px}
 .gt td.ed input{width:72px;padding:2px 4px;font-size:16px;text-align:center;border-radius:6px}
 .gt td.ed button{display:block;margin:2px auto 0;border:0;background:none;color:#ff6b6b;font-size:13px;cursor:pointer;font-weight:700}
-.gt tfoot th,.gt tfoot td{background:var(--cf);color:var(--cft);border-bottom:0}
+.gt tfoot th,.gt tfoot td{background:var(--tf);color:var(--tft);border-bottom:0;border-top:2px solid var(--tfl);height:32px;font-size:16px;font-weight:800}
+.gt tfoot th.rn{background:var(--tf);color:var(--tft);font-size:15px}
 .editbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accsoft);border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-weight:700;font-size:14px}
 .stack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
