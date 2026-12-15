@@ -59,7 +59,15 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .pend{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .pend:first-child{border-top:0}
-.pend span small{color:var(--muted);display:block}
+.pend span small{color:var(--muted);display:block;font-size:13px;line-height:1.6}
+.pend .pk{color:#2563eb;font-weight:700}
+.pend .pq{color:#0f766e;font-weight:700}
+.pend .ps{color:#15803d;font-weight:700}
+.pend .pu{color:#b45309;font-weight:700}
+:root[data-theme="dark"] .pend .pk{color:#93c5fd}
+:root[data-theme="dark"] .pend .pq{color:#2dd4bf}
+:root[data-theme="dark"] .pend .ps{color:#6fcf7e}
+:root[data-theme="dark"] .pend .pu{color:#fbbf24}
 details summary{cursor:pointer;font-weight:700}
 .msg{font-size:13px;margin-top:8px;min-height:18px}
 select{appearance:auto;cursor:pointer}
@@ -294,7 +302,8 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   // ---------- sacks ----------
   function total() { return draft.sacks.reduce(function (a, b) { return a + b; }, 0); }
   var view = jget('rw_view', 'table');          // 'table' (like the Excel sheet) or 'chips'
-  function fmt(n) { return String(Math.round(n * 100) / 100); }
+  function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function kgf(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function tableHTML() {
     var s = draft.sacks, n = s.length, cols = Math.max(1, Math.ceil((n + 1) / 10)), r, c, i, t = '';
     t += '<table class="gt"><thead><tr><th class="rn">ល.រ</th><th class="hdr" colspan="' + cols + '">ទំងន់ Kg</th></tr></thead><tbody>';
@@ -331,8 +340,8 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     L.className = view === 'table' ? 'list tbl' : 'list';
     L.innerHTML = view === 'table' ? tableHTML() : chipsHTML();
     $('vtog').textContent = view === 'table' ? '🔘 បញ្ជី' : '📋 តារាង';
-    $('tn').textContent = draft.sacks.length;
-    $('tw').textContent = total().toFixed(2) + ' kg';
+    $('tn').textContent = fmt(draft.sacks.length);
+    $('tw').textContent = kgf(total()) + ' kg';
     if (ed >= 0) { var ci = L.querySelector('.ce'); if (ci) { ci.focus(); ci.select(); } }
     else if (view === 'table') {   // keep the next empty cell in view
       var nx = L.querySelector('.nx');
@@ -447,8 +456,8 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     var un = unsynced().length, sacks = 0, kg = 0, codes = {}, shown = 0;
     var view = pending.filter(function (p) { return (!fDate || p.date === fDate) && (!fCat || p.cat === fCat); });
     view.forEach(function (p) { sacks += p.n; kg += p.total; codes[p.code] = 1; shown++; });
-    $('sn').textContent = sacks;
-    $('sw').textContent = kg.toFixed(2) + ' kg';
+    $('sn').textContent = fmt(sacks);
+    $('sw').textContent = kgf(kg) + ' kg';
     $('sf').textContent = Object.keys(codes).length;
     var vu = view.filter(function (p) { return !p.synced; }).length;
     $('sstat').textContent = pending.length ? ('កំណត់ត្រា ' + shown + '/' + pending.length + ' · មិនទាន់ Sync ' + vu + ' · Sync រួច ' + (shown - vu)) : 'មិនទាន់មានទិន្នន័យក្នុងឧបករណ៍';
@@ -459,7 +468,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     $('plist').innerHTML = view.slice().reverse().map(function (p) {
       var i = pending.indexOf(p);
       return '<div class="pend"><span><b>' + esc(p.code) + '</b> · ' + esc(p.h) + (p.w && p.w !== 'N/A' ? ' / ' + esc(p.w) : '') +
-        '<small>' + esc(p.cat) + ' · ' + p.n + ' បេ · ' + p.total.toFixed(2) + ' kg · ' + esc(p.date) + ' · ' + (p.synced ? '✅ Sync រួច' : '⏳ មិនទាន់ Sync') + '</small></span>' +
+        '<small><span class="pk">' + esc(p.cat) + '</span> · <span class="pq">' + fmt(p.n) + ' បេ</span> · <span class="pq">' + kgf(p.total) + ' kg</span> · ' + esc(p.date) + ' · <span class="' + (p.synced ? 'ps' : 'pu') + '">' + (p.synced ? '✅ Sync រួច' : '⏳ មិនទាន់ Sync') + '</span></small></span>' +
         '<span style="display:flex;gap:6px;flex:none">' + (p.synced ? '' : '<button class="btn ghost" data-pedit="' + i + '" style="padding:6px 10px" aria-label="កែ">✏️</button>') +
         '<button class="btn ghost" data-pdel="' + i + '" style="padding:6px 10px" aria-label="លុប">🗑</button></span></div>';
     }).join('');
@@ -600,7 +609,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
       }).join('') +
       '<h3>🌾 ខ្ចីពូជ Seed loan</h3>' + (seed.length ? seed.map(function (t) { return '<div class="fli">' + t[1] + ' · <b>' + esc(f.seed[t[0]]) + ' kg</b></div>'; }).join('') : '<div class="hint">' + (f.seed === undefined ? 'មិនទាន់មានទិន្នន័យ' : 'មិនបានខ្ចី') + '</div>') +
       (weighed.length ? '<h3>⚖️ បានថ្លឹង (ក្នុងឧបករណ៍នេះ)</h3>' + weighed.map(function (p) {
-        return '<div class="fli">' + esc(p.cat) + ' · <b>' + p.n + ' បេ · ' + p.total.toFixed(2) + ' kg</b><small>' + esc(p.date) + ' · ' + (p.synced ? '✅ Sync រួច' : '⏳ មិនទាន់ Sync') + '</small></div>';
+        return '<div class="fli">' + esc(p.cat) + ' · <b>' + p.n + ' បេ · ' + kgf(p.total) + ' kg</b><small>' + esc(p.date) + ' · ' + (p.synced ? '✅ Sync រួច' : '⏳ មិនទាន់ Sync') + '</small></div>';
       }).join('') : '') +
       '<div class="actions"><button type="button" class="btn" data-use="' + esc(f.code) + '">⚖️ ថ្លឹងស្រូវកូដនេះ</button><button type="button" class="btn ghost" data-back="1">← ស្វែងរកថ្មី</button></div>';
     $('fbody').scrollTop = 0;
