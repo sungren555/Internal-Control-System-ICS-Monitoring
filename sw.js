@@ -1,5 +1,5 @@
 // Bump CACHE whenever any file in SHELL changes so phones pick up the new version.
-const CACHE = 'ics-monitor-v65';
+const CACHE = 'ics-monitor-v66';
 const SHELL = [
   './',
   './index.html',
