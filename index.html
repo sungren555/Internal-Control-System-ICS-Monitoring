@@ -106,6 +106,14 @@ nav button:focus-visible{outline:3px solid var(--c);outline-offset:-3px}
   show(SRC[h] ? h : (SRC[get()] ? get() : 'ics'));
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
+    // While online, quietly save every tab's page so each one still opens later with no internet,
+    // even a tab that was never opened yet.
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (!navigator.onLine) return;
+        Object.keys(SRC).forEach(function (k) { fetch(SRC[k]).catch(function () {}); });
+      }, 4000);
+    });
   }
 })();
 </script>
