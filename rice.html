@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rice Weight Calculator</title>
 <style>
-:root{--bg:#f3f5ee;--card:#ffffff;--card2:#f3f6f0;--input:#ffffff;--ink:#16221a;--muted:#5b675f;--line:#d9e0d6;--acc:#256b30;--accsoft:#e8f1e9;--chip:#e8f1e9;--chipline:#256b30;--btn:#256b30;--btnink:#fff;--red:#b91c1c;--warn:#b45309;--cf:#ffd9df;--cft:#7a1f33;--tf:#dbeafe;--tft:#0b3a75;--tfl:#1d4ed8}
-:root[data-theme="dark"]{--bg:#0a0f1a;--card:#131b2e;--card2:#0f1626;--input:#1b2540;--ink:#e8eefb;--muted:#a9b6cf;--line:#27344f;--acc:#6fcf7e;--accsoft:#1f3023;--chip:#1f3023;--chipline:#6fcf7e;--btn:#2f8f4a;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24;--cf:#3b2030;--cft:#ffb8c8;--tf:#12365a;--tft:#8fd3ff;--tfl:#38bdf8}
+:root{--bg:#f3f5ee;--card:#ffffff;--card2:#f3f6f0;--input:#ffffff;--ink:#16221a;--muted:#5b675f;--line:#d9e0d6;--acc:#256b30;--accsoft:#e8f1e9;--chip:#e8f1e9;--chipline:#256b30;--btn:#256b30;--btnink:#fff;--red:#b91c1c;--warn:#b45309;--cf:#d4efdb;--cft:#0f4d24;--tf:#dbeafe;--tft:#0b3a75;--tfl:#1d4ed8}
+:root[data-theme="dark"]{--bg:#0a0f1a;--card:#131b2e;--card2:#0f1626;--input:#1b2540;--ink:#e8eefb;--muted:#a9b6cf;--line:#27344f;--acc:#6fcf7e;--accsoft:#1f3023;--chip:#1f3023;--chipline:#6fcf7e;--btn:#2f8f4a;--btnink:#fff;--red:#b91c1c;--warn:#fbbf24;--cf:#15422f;--cft:#f1fff5;--tf:#12365a;--tft:#8fd3ff;--tfl:#38bdf8}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Khmer","Khmer OS Battambang",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:12px 12px 40px}
@@ -27,6 +27,9 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
 .row{display:flex;gap:10px;align-items:stretch}
 .btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;color:var(--btnink);background:var(--btn);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .btn.red{background:var(--red)}
+.btn.sync{background:#0284c7;color:#fff;border:0;box-shadow:0 2px 8px rgba(2,132,199,.45)}
+.btn.sync:disabled{background:#64748b;box-shadow:none;opacity:.7}
+:root[data-theme="dark"] .btn.sync{background:#0ea5e9}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:default}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -75,11 +78,15 @@ select{appearance:auto;cursor:pointer}
 [hidden]{display:none!important}
 .list.tbl{display:block;padding:0;overflow-x:auto;border-style:solid;border-color:var(--line);-webkit-overflow-scrolling:touch}
 .gt{border-collapse:separate;border-spacing:0;width:100%;font-weight:700}
-.gt th,.gt td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:2px 4px;min-width:66px;height:30px;line-height:1.2;font-size:15px}
+.gt th,.gt td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:2px 4px;min-width:66px;height:36px;line-height:1.2;font-size:15px}
 .gt thead th{border-top:0}
 .gt th.rn{position:sticky;left:0;z-index:1;background:var(--card2);color:var(--muted);min-width:54px}
-.gt .hdr{background:var(--accsoft);color:var(--acc)}
-.gt td.f{background:var(--cf);color:var(--cft);cursor:pointer}
+.gt .hdr{background:var(--accsoft);color:var(--acc);font-size:16px;letter-spacing:.3px}
+.gt td.f{background:var(--cf);color:#b45309;cursor:pointer;font-size:20px;font-weight:800;letter-spacing:0;text-shadow:none}
+:root[data-theme="dark"] .gt td.f{color:#fbbf24;text-shadow:none}
+.gt tbody tr:nth-child(even) td.f{filter:brightness(1.1)}
+.gt tbody th.rn{color:var(--ink);font-weight:700;opacity:.85}
+.gt td.nx{background:transparent}
 .gt td.nx{outline:1px dashed var(--muted);outline-offset:-4px;color:var(--muted);opacity:.4;font-weight:400;font-size:12px!important;cursor:pointer}
 .gt td.ed{padding:2px}
 .gt td.ed input{width:72px;padding:2px 4px;font-size:16px;text-align:center;border-radius:6px}
@@ -192,7 +199,7 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
     </div>
     <div class="actions">
       <button class="btn" id="save" type="button">💾 Save Offline</button>
-      <button class="btn ghost" id="sync" type="button">☁️ Sync to Google Sheet <span id="pc"></span></button>
+      <button class="btn sync" id="sync" type="button">☁️ Sync to Google Sheet <span id="pc"></span></button>
     </div>
     <div class="msg" id="msg"></div>
   </div>
@@ -205,8 +212,8 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
       <span class="tg" id="stog">▼ Show</span>
     </button>
     <div id="sbody" hidden>
-      <div style="margin:12px 0 0"><input id="sq" type="search" placeholder="🔍 ស្វែងរក ID ឬ ឈ្មោះ (ID / Name)" autocomplete="off" enterkeyhint="search"></div>
-      <div class="g2" style="margin:10px 0 10px">
+      <div style="margin:12px 0 0"><input id="sq" type="search" placeholder="🔍 ស្វែងរក ID ឬ ឈ្មោះ (ID / Name)" aria-label="ស្វែងរក ID ឬ ឈ្មោះ" autocomplete="off"></div>
+      <div class="g2" style="margin:12px 0 10px">
         <div><label for="fdate">តាមថ្ងៃ (Date)</label><select id="fdate"></select></div>
         <div><label for="fcat">តាមពូជ (Paddy)</label><select id="fcat"></select></div>
       </div>
@@ -221,6 +228,31 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
         <button class="btn ghost" id="clrsync" type="button">🧹 លុបដែល Sync រួច</button>
         <button class="btn red" id="clrall" type="button">🗑 Clear Summary</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Google Sheet summary (pulled from the Record tab) -->
+  <div class="card" id="ccard">
+    <button class="hd" id="chead" type="button" aria-expanded="false">
+      <span class="t">☁️ GOOGLE SHEET SUMMARY</span>
+      <span class="pill" id="cbadge"></span>
+      <span class="tg" id="ctog">▼ Show</span>
+    </button>
+    <div id="cbody" hidden>
+      <div class="actions"><button class="btn ghost" id="cload" type="button">🔄 ទាញទិន្នន័យពី Google Sheet</button><button class="btn red" id="cclear" type="button" disabled>🧹 Clear (លុបចេញពីមើល)</button></div>
+      <div style="margin:12px 0 0"><input id="cq" type="search" placeholder="🔍 ស្វែងរក ID ឬ ឈ្មោះ (ID / Name)" aria-label="ស្វែងរក ID ឬ ឈ្មោះ" autocomplete="off"></div>
+      <div class="g2" style="margin:12px 0 10px">
+        <div><label for="cdate">តាមថ្ងៃ (Date)</label><select id="cdate"></select></div>
+        <div><label for="ccat">តាមពូជ (Paddy)</label><select id="ccat"></select></div>
+      </div>
+      <div class="g3">
+        <div class="box"><small>Total Sack</small><b id="cn">0</b></div>
+        <div class="box"><small>Total Weight</small><b id="cw">0 kg</b></div>
+        <div class="box"><small>ចំនួនកសិករ</small><b id="cf">0</b></div>
+      </div>
+      <div class="hint" id="cstat">មិនទាន់ទាញទិន្នន័យ — ចុច «ទាញទិន្នន័យពី Google Sheet»</div>
+      <div id="cbycat"></div>
+      <div id="clist"></div>
     </div>
   </div>
 
@@ -452,18 +484,17 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
   }
   $('fdate').onchange = function () { fDate = this.value; renderPending(false); };
   $('fcat').onchange = function () { fCat = this.value; renderPending(false); };
-  $('sq').oninput = function () { sQ = this.value; renderPending(false); };
-  // every word typed must appear in the ID, husband name or wife name (any case)
-  function matchQ(p) {
-    var words = sQ.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!words.length) return true;
-    var hay = [p.code, p.h, p.w].join(' ').toLowerCase();
-    return words.every(function (w) { return hay.indexOf(w) >= 0; });
-  }
+  $('sq').oninput = function () { sQ = this.value.trim(); renderPending(false); };
   function renderPending(refill) {
     if (refill !== false) fillFilters();
     var un = unsynced().length, sacks = 0, kg = 0, codes = {}, shown = 0;
-    var view = pending.filter(function (p) { return (!fDate || p.date === fDate) && (!fCat || p.cat === fCat) && matchQ(p); });
+    var toks = sQ.toLowerCase().split(/\s+/).filter(Boolean);
+    var view = pending.filter(function (p) {
+      if (fDate && p.date !== fDate) return false;
+      if (fCat && p.cat !== fCat) return false;
+      var hay = (p.code + ' ' + p.h + ' ' + p.w).toLowerCase();   // ID, husband, wife
+      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
     view.forEach(function (p) { sacks += p.n; kg += p.total; codes[p.code] = 1; shown++; });
     $('sn').textContent = fmt(sacks);
     $('sw').textContent = kgf(kg) + ' kg';
@@ -499,6 +530,72 @@ input::placeholder{color:var(--muted);opacity:.32;font-weight:400;font-style:ita
       pending = pending.filter(function (p) { return !p.synced; }); jset(K.pend, pending); renderPending();
     }
   };
+
+  // ---------- Google Sheet summary (reads sheet "Record") ----------
+  try { localStorage.removeItem('rw_cloud'); } catch (e) {}
+  var cloud = null, cQ = '', cDate = '', cCat = '', copen = jget('rw_cloudopen', false), cbusy = false;
+  function applyCloud() { $('cbody').hidden = !copen; $('ctog').textContent = copen ? '▲ Hide' : '▼ Show'; $('chead').setAttribute('aria-expanded', copen ? 'true' : 'false'); }
+  $('chead').onclick = function () { copen = !copen; jset('rw_cloudopen', copen); applyCloud(); if (copen && !cloud) loadCloud(); };
+  function cFill() {
+    var recs = (cloud && cloud.records) || [], dates = {}, cats = {};
+    recs.forEach(function (p) { if (p.date) dates[p.date] = 1; if (p.cat) cats[p.cat] = 1; });
+    var dl = Object.keys(dates).sort().reverse();
+    var cl = CATS.filter(function (c) { return cats[c]; }).concat(Object.keys(cats).filter(function (c) { return CATS.indexOf(c) < 0; }));
+    if (cDate && !dates[cDate]) cDate = '';
+    if (cCat && !cats[cCat]) cCat = '';
+    $('cdate').innerHTML = '<option value="">ទាំងអស់ (All days)</option>' + dl.map(function (d) { return '<option' + (d === cDate ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('');
+    $('ccat').innerHTML = '<option value="">ទាំងអស់ (All)</option>' + cl.map(function (c) { return '<option' + (c === cCat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+  }
+  $('cq').oninput = function () { cQ = this.value.trim(); renderCloud(false); };
+  $('cdate').onchange = function () { cDate = this.value; renderCloud(false); };
+  $('ccat').onchange = function () { cCat = this.value; renderCloud(false); };
+  function renderCloud(refill) {
+    var recs = (cloud && cloud.records) || [];
+    if (refill !== false) cFill();
+    var toks = cQ.toLowerCase().split(/\s+/).filter(Boolean);
+    var view = recs.filter(function (p) {
+      if (cDate && p.date !== cDate) return false;
+      if (cCat && p.cat !== cCat) return false;
+      var hay = (p.code + ' ' + p.h + ' ' + p.w).toLowerCase();
+      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+    var sacks = 0, kg = 0, codes = {}, by = {};
+    view.forEach(function (p) {
+      sacks += p.n; kg += p.total; codes[p.code] = 1;
+      var k = p.cat || '(មិនមានពូជ)'; by[k] = by[k] || { n: 0, kg: 0, r: 0 }; by[k].n += p.n; by[k].kg += p.total; by[k].r++;
+    });
+    $('cn').textContent = fmt(sacks);
+    $('cw').textContent = kgf(kg) + ' kg';
+    $('cf').textContent = Object.keys(codes).length;
+    $('cbadge').textContent = cloud ? '☁️ ' + recs.length : '';
+    $('cclear').disabled = !cloud;
+    $('cstat').textContent = cloud ? ('កំណត់ត្រា ' + view.length + '/' + recs.length + (cloud.time ? ' · ទាញនៅ ' + new Date(cloud.time).toLocaleString() : '')) : 'មិនទាន់ទាញទិន្នន័យ — ចុច «ទាញទិន្នន័យពី Google Sheet»';
+    $('cbycat').innerHTML = Object.keys(by).length > 1 ? '<h3 style="margin:12px 0 6px">តាមពូជ</h3>' + Object.keys(by).map(function (k) {
+      return '<div class="pend"><span><b>' + esc(k) + '</b><small><span class="pq">' + fmt(by[k].n) + ' បេ</span> · <span class="pq">' + kgf(by[k].kg) + ' kg</span> · ' + by[k].r + ' កំណត់ត្រា</small></span></div>';
+    }).join('') : '';
+    $('clist').innerHTML = view.slice().reverse().slice(0, 300).map(function (p) {
+      return '<div class="pend"><span><b>' + esc(p.code) + '</b> · ' + esc(p.h) + (p.w && p.w !== 'N/A' ? ' / ' + esc(p.w) : '') +
+        '<small><span class="pk">' + esc(p.cat) + '</span> · <span class="pq">' + fmt(p.n) + ' បេ</span> · <span class="pq">' + kgf(p.total) + ' kg</span> · ' + esc(p.date) + '</small></span></div>';
+    }).join('') + (view.length > 300 ? '<div class="hint">បង្ហាញ 300 ចុងក្រោយ (សរុបខាងលើរាប់ទាំងអស់)</div>' : '');
+  }
+  function loadCloud() {
+    var url = getUrl();
+    if (cbusy) return;
+    if (!url) { msg('សូមបញ្ចូល Apps Script URL ក្នុង Settings', true); $('set').open = true; return; }
+    if (!navigator.onLine) { msg('Offline — មិនអាចទាញពី Google Sheet បាន', true); return; }
+    cbusy = true; $('cload').disabled = true; $('cstat').textContent = 'កំពុងទាញ…';
+    fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=rice_summary&t=' + Date.now(), { redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        cbusy = false; $('cload').disabled = false;
+        if (j && j.ok) { cloud = j; renderCloud(); }
+        else { $('cstat').textContent = 'ទាញមិនបាន: ' + ((j && j.error) || 'សូម Deploy Apps Script ជា New version'); }
+      })
+      .catch(function (err) { cbusy = false; $('cload').disabled = false; $('cstat').textContent = 'ទាញមិនបាន (' + (err.message || err) + ')'; });
+  }
+  $('cload').onclick = loadCloud;
+  $('cclear').onclick = function () { cloud = null; cDate = ''; cCat = ''; cQ = ''; $('cq').value = ''; renderCloud(); };
+  applyCloud(); renderCloud();
 
   // ---------- sync (manual only) ----------
   function sync() {
