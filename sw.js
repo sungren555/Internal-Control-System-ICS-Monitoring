@@ -1,5 +1,5 @@
 // Bump CACHE whenever any file in SHELL changes so phones pick up the new version.
-const CACHE = 'ics-monitor-v63';
+const CACHE = 'ics-monitor-v64';
 const SHELL = [
   './',
   './index.html',
@@ -20,7 +20,8 @@ self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     // Cache one file at a time: a single missing file must not fail the whole install.
     return Promise.all(SHELL.map(function (u) {
-      return c.add(u).catch(function () {});
+      var req = new Request(u, { cache: 'reload' });
+      return c.add(req).catch(function () { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); });
     }));
   }));
   self.skipWaiting();
@@ -35,6 +36,22 @@ self.addEventListener('activate', function (e) {
   );
   self.clients.claim();
 });
+
+// Not saved yet and no internet: show a message in the tab instead of the browser's sad-face page.
+function offlineFallback(req) {
+  if (req.mode === 'navigate' && req.destination === 'iframe') {
+    return new Response(
+      '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<body style="font-family:system-ui,sans-serif;background:#dedede;color:#333;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center">' +
+      '<div style="padding:24px"><div style="font-size:48px">📡</div>' +
+      '<p style="font-size:18px;font-weight:700">ទំព័រនេះមិនទាន់ត្រូវបានរក្សាទុកក្នុងឧបករណ៍</p>' +
+      '<p>សូមភ្ជាប់ internet ម្តង ហើយបើកកម្មវិធីនេះឡើងវិញ។ បន្ទាប់ពីនោះអាចប្រើ offline បាន។</p>' +
+      '<p style="color:#666">Open once while online to save this page for offline use.</p></div></body>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+  if (req.mode === 'navigate') return caches.match('./index.html').then(function (r) { return r || Response.error(); });
+  return Response.error();
+}
 
 let slowUntil = 0;   // once the network has been seen to hang, stop waiting for it for a while
 
@@ -53,7 +70,7 @@ self.addEventListener('fetch', function (e) {
   }).catch(function () {}));
 
   e.respondWith(caches.match(req).then(function (hit) {
-    if (!hit) return net.catch(function () { return caches.match('./index.html'); });
+    if (!hit) return net.catch(function () { return offlineFallback(req); });
     if (Date.now() < slowUntil) return hit;
     return Promise.race([
       net.catch(function () { return hit; }),
