@@ -1,149 +1,121 @@
-<!DOCTYPE html>
-<html lang="km" data-page="hub">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- No orientation lock here: rotation is controlled by manifest.json ("orientation":"any") -->
-<title>Field Hub · ICS Monitoring &amp; Field Work Minute</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#256b30" id="themeColor">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<style>
-:root{--bar:#ffffff;--ink:#16221a;--muted:#6a776e;--line:#d9e0d6;--ics:#256b30;--fld:#2f6f6a;--rep:#6b4fa0;--rice:#0b8f6a;--icsbg:#e4f1e5;--fldbg:#dcefed;--repbg:#ebe5f5;--ricebg:#dff3ea}
-:root[data-theme="dark"]{--bar:#151c17;--ink:#eaf1ec;--muted:#93a198;--line:#2b372f;--ics:#6fcf7e;--fld:#6cc2ba;--rep:#b69cf0;--rice:#10ffc8;--icsbg:#1c3322;--fldbg:#1a3532;--repbg:#2a2440;--ricebg:#12281f}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bar);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Khmer",sans-serif;-webkit-tap-highlight-color:transparent}
-html{overflow:hidden;overscroll-behavior:none}
-/* position:fixed + inset:0 fills the real visible screen (100vh is taller than the screen while the browser bars are showing, which pushed the menu off-screen) */
-body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.stage{flex:1;min-height:0;position:relative;background:var(--bar)}
-.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bar)}
-.stage iframe.on{display:block}
-nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{font:inherit;border:0;background:none;color:var(--muted);padding:4px 4px 3px;display:grid;justify-items:center;gap:0;cursor:pointer;border-top:3px solid transparent;min-height:44px}
-nav button .ic{font-size:17px;line-height:1.1}
-nav button b{font-size:11.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-nav button small{font-size:9.5px;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* phones: only icon + name (the Khmer sub-label is hidden to save height) */
-@media (max-width:700px){nav button small{display:none}nav button{min-height:40px}}
-nav button.on{color:var(--c);border-top-color:var(--c)}
-nav button[data-app=ics]{--c:var(--ics)}
-nav button[data-app=fld]{--c:var(--fld)}
-nav button[data-app=rep]{--c:var(--rep)}
-nav button[data-app=rice]{--c:var(--rice)}
-nav button[data-app=ics].on{background:var(--icsbg)}
-nav button[data-app=fld].on{background:var(--fldbg)}
-nav button[data-app=rep].on{background:var(--repbg)}
-nav button[data-app=rice].on{background:var(--ricebg)}
-/* Landscape on phones / short screens: compact menu so the app keeps most of the height */
-@media (orientation:landscape) and (max-height:520px){
-  nav button{grid-auto-flow:column;justify-content:center;align-items:center;gap:6px;min-height:36px;padding:2px 6px}
-  nav button .ic{font-size:16px}
-  nav button small{display:none}
-  nav button b{font-size:12px}
+// Bump CACHE whenever any file in SHELL changes so phones pick up the new version.
+const CACHE = 'ics-monitor-v67';
+const SHELL = [
+  './',
+  './index.html',
+  './ics.html',
+  './field.html',
+  './report.html',
+  './rice.html',
+  './report-core.js',
+  './neon.css',
+  './manifest.json'
+];
+const OPTIONAL = [   // nice to have, never blocks the install
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
+];
+const WAIT_MS = 2000;   // on a slow network, open from the saved copy after this long
+
+function addFresh(c, u) {
+  return c.add(new Request(u, { cache: 'reload' }))
+    .catch(function () { return c.add(new Request(u, { cache: 'reload' })); });   // one retry
 }
-nav button:focus-visible{outline:3px solid var(--c);outline-offset:-3px}
-</style>
-<link rel="stylesheet" href="neon.css">
-</head>
-<body>
-<div class="stage">
-  <iframe id="fr-ics" title="ICS Monitoring" allow="geolocation"></iframe>
-  <iframe id="fr-fld" title="Field Work Minute" allow="geolocation"></iframe>
-  <iframe id="fr-rep" title="Reports" allow="geolocation"></iframe>
-  <iframe id="fr-rice" title="Rice Weight Calculator"></iframe>
-</div>
-<nav aria-label="Menu">
-  <button type="button" data-app="ics" aria-label="ICS Monitoring"><span class="ic">🌱</span><b>ICS Monitoring</b><small>ត្រួតពិនិត្យ ICS</small></button>
-  <button type="button" data-app="fld" aria-label="Field Work Minute"><span class="ic">📝</span><b>Field Work Minute</b><small>កំណត់ហេតុចុះ Field</small></button>
-  <button type="button" data-app="rep" aria-label="Reports"><span class="ic">📊</span><b>Reports</b><small>របាយការណ៍លម្អិត</small></button>
-  <button type="button" data-app="rice" aria-label="Rice Weight Calculator"><span class="ic">🌾</span><b>Rice Weight</b><small>ថ្លឹងស្រូវ</small></button>
-</nav>
-<script>
-(function () {
-  var SRC = { ics: 'ics.html', fld: 'field.html', rep: 'report.html', rice: 'rice.html' };
-  var TITLE = { ics: 'ICS Monitoring', fld: 'Field Work Minute', rep: 'Reports', rice: 'Rice Weight Calculator' };
-  var COLOR = { ics: '#256b30', fld: '#2f6f6a', rep: '#6b4fa0', rice: '#0b8f6a' };
-  var KEY = 'hub_last';
-  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function put(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-  var current = 'ics';
-  // The menu bar follows the light / dark choice made inside the app that is open.
-  function themeOf(app) {
-    try {
-      var a = JSON.parse(localStorage.getItem('ics_theme') || 'null'), f = localStorage.getItem('fl_theme');
-      var rt = localStorage.getItem('rice_theme');
-      var t = app === 'rice' && (rt === 'dark' || rt === 'light') ? rt : app === 'ics' ? a : (f === 'dark' || f === 'light' ? f : a);
-      if (t === 'dark' || t === 'light') return t;
-    } catch (e) {}
-    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  function applyTheme() { document.documentElement.dataset.theme = themeOf(current); }
-  window.addEventListener('storage', applyTheme);
-  function show(app) {
-    if (!SRC[app]) app = 'ics';
-    current = app; applyTheme();
-    Object.keys(SRC).forEach(function (k) {
-      var fr = document.getElementById('fr-' + k), on = k === app;
-      if (on && !fr.getAttribute('src')) fr.setAttribute('src', SRC[k]);     // load an app the first time it is opened
-      fr.classList.toggle('on', on);
-    });
-    document.querySelectorAll('nav button').forEach(function (b) {
-      var on = b.getAttribute('data-app') === app;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-current', on ? 'page' : 'false');
-    });
-    document.title = TITLE[app];
-    document.getElementById('themeColor').setAttribute('content', COLOR[app]);
-    put(app);
-    try { history.replaceState(null, '', '#' + app); } catch (e) {}
-  }
-  document.querySelectorAll('nav button').forEach(function (b) {
-    b.onclick = function () { show(b.getAttribute('data-app')); };
-  });
-  var h = (location.hash || '').replace('#', '');
-  show(SRC[h] ? h : (SRC[get()] ? get() : 'ics'));
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-    // ---- Offline readiness: keep every page saved on this phone, and SHOW whether it worked ----
-    var FILES = ['index.html', 'ics.html', 'field.html', 'report.html', 'rice.html', 'report-core.js', 'neon.css'];
-    var pill = document.createElement('div');
-    pill.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:50;max-width:92%;padding:7px 14px;border-radius:999px;font:600 13px system-ui,sans-serif;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;text-align:center');
-    document.body.appendChild(pill);
-    var hideT = 0;
-    function say(txt, bg, ms) {
-      pill.textContent = txt; pill.style.background = bg; pill.style.display = 'block';
-      clearTimeout(hideT); if (ms) hideT = setTimeout(function () { pill.style.display = 'none'; }, ms);
-    }
-    function missing() {
-      return Promise.all(FILES.map(function (u) {
-        return caches.match(u).then(function (r) { return r ? null : u; }, function () { return u; });
-      })).then(function (l) { return l.filter(Boolean); });
-    }
-    var tries = 0;
-    function warm() {
-      if (!window.caches) return;
-      missing().then(function (miss) {
-        if (!miss.length) { tries = 0; say('\u2705 \u1796\u17d2\u179a\u17b6\u1794\u17cb offline \u179a\u17bd\u1785\u179a\u17b6\u179b\u17cb', '#2e7d32', 3500); return; }
-        if (!navigator.onLine) { say('\u26a0\ufe0f \u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780: ' + miss.join(', '), '#b45309', 0); return; }
-        say('\u23f3 \u1780\u17c6\u1796\u17bb\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780 offline\u2026 (' + miss.length + ')', '#1d4ed8', 0);
-        Promise.all(miss.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }))
-          .then(function () { return new Promise(function (ok) { setTimeout(ok, 800); }); })
-          .then(missing).then(function (still) {
-            if (!still.length) { tries = 0; say('\u2705 \u1796\u17d2\u179a\u17b6\u1794\u17cb offline \u179a\u17bd\u1785\u179a\u17b6\u179b\u17cb', '#2e7d32', 3500); return; }
-            say('\u26a0\ufe0f \u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780: ' + still.join(', ') + ' \u2014 \u178f\u17d2\u179a\u17bc\u179c\u1780\u17b6\u179a internet \u1794\u1793\u17d2\u1790\u17c2\u1798', '#b45309', 0);
-            if (++tries < 6) setTimeout(warm, 8000);
-          });
+
+self.addEventListener('install', function (e) {
+  // If ANY core file cannot be saved (e.g. weak signal), the install FAILS on purpose:
+  // the phone keeps the old version + old saved files and tries again on the next visit.
+  // (Before, a failed save was ignored, the old cache was then deleted, and the app
+  //  opened with nothing -> "This site can't be reached / ERR_FAILED".)
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all([
+      Promise.all(SHELL.map(function (u) { return addFresh(c, u); })),
+      Promise.all(OPTIONAL.map(function (u) { return addFresh(c, u).catch(function () {}); }))
+    ]);
+  }));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).then(function (ok) {
+      if (!ok) return;   // new cache is empty: keep the old one, never leave the phone with nothing
+      return caches.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+          .map(function (k) { return caches.delete(k); }));
       });
-    }
-    // run once the service worker is in charge, again whenever internet comes back
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.ready.then(function () { setTimeout(warm, 2500); });
-    });
-    window.addEventListener('online', function () { tries = 0; setTimeout(warm, 1500); });
+    })
+  );
+  self.clients.claim();
+});
+
+// Not saved yet and no internet: show a message in the tab instead of the browser's sad-face page.
+function offlineFallback(req) {
+  if (req.mode === 'navigate' && req.destination === 'iframe') {
+    return new Response(
+      '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<body style="font-family:system-ui,sans-serif;background:#dedede;color:#333;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center">' +
+      '<div style="padding:24px"><div style="font-size:48px">📡</div>' +
+      '<p style="font-size:18px;font-weight:700">ទំព័រនេះមិនទាន់ត្រូវបានរក្សាទុកក្នុងឧបករណ៍</p>' +
+      '<p>សូមភ្ជាប់ internet ម្តង ហើយបើកកម្មវិធីនេះឡើងវិញ។ បន្ទាប់ពីនោះអាចប្រើ offline បាន។</p>' +
+      '<p style="color:#666">Open once while online to save this page for offline use.</p>' +
+      '<button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:10px;border:0;background:#256b30;color:#fff">Retry</button></div></body>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
-})();
-</script>
-</body>
-</html>
+  if (req.mode === 'navigate') {
+    return caches.match('./').then(function (r) { return r || caches.match('./index.html'); })
+      .then(function (r) { return r || Response.error(); });
+  }
+  return Response.error();
+}
+
+// Saved copy for this request; for page opens also ignore ?query parts (e.g. ?source=pwa).
+function lookup(req) {
+  return caches.match(req).then(function (r) {
+    if (r || req.mode !== 'navigate') return r;
+    return caches.match(req, { ignoreSearch: true });
+  });
+}
+
+// A saved response flagged "redirected" makes Chrome refuse to open the page (ERR_FAILED).
+function clean(r) {
+  if (!r || !r.redirected) return r;
+  return r.blob().then(function (b) { return new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers }); });
+}
+
+let slowUntil = 0;   // once the network has been seen to hang, stop waiting for it for a while
+
+self.addEventListener('fetch', function (e) {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  if (new URL(req.url).origin !== self.location.origin) return;   // Google Apps Script goes straight to network
+
+  const net = fetch(req, { cache: 'no-cache' });
+
+  // waitUntil must be called synchronously inside the listener (not inside .then)
+  e.waitUntil(net.then(function (res) {
+    if (res && res.ok) {
+      return caches.open(CACHE).then(function (c) { return c.put(req, res.clone()); });
+    }
+  }).catch(function () {}));
+
+  e.respondWith(lookup(req).then(function (hit) {
+    var out;
+    if (!hit) {
+      out = net.catch(function () { return offlineFallback(req); });
+    } else if (Date.now() < slowUntil) {
+      out = Promise.resolve(hit);
+    } else {
+      // use the live page only if it really loaded OK; otherwise the saved copy
+      var live = net.then(function (r) { return (r && r.ok) ? r : hit; }, function () { return hit; });
+      out = Promise.race([
+        live,
+        new Promise(function (ok) {
+          setTimeout(function () { slowUntil = Date.now() + 60000; ok(hit); }, WAIT_MS);
+        })
+      ]);
+    }
+    return out.then(clean);
+  }));
+});
