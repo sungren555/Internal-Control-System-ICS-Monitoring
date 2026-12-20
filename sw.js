@@ -9,29 +9,42 @@ const SHELL = [
   './rice.html',
   './report-core.js',
   './neon.css',
-  './manifest.json',
+  './manifest.json'
+];
+const OPTIONAL = [   // nice to have, never blocks the install
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'
 ];
 const WAIT_MS = 2000;   // on a slow network, open from the saved copy after this long
 
+function addFresh(c, u) {
+  return c.add(new Request(u, { cache: 'reload' }))
+    .catch(function () { return c.add(new Request(u, { cache: 'reload' })); });   // one retry
+}
+
 self.addEventListener('install', function (e) {
+  // If ANY core file cannot be saved (e.g. weak signal), the install FAILS on purpose:
+  // the phone keeps the old version + old saved files and tries again on the next visit.
+  // (Before, a failed save was ignored, the old cache was then deleted, and the app
+  //  opened with nothing -> "This site can't be reached / ERR_FAILED".)
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    // Cache one file at a time: a single missing file must not fail the whole install.
-    return Promise.all(SHELL.map(function (u) {
-      var req = new Request(u, { cache: 'reload' });
-      return c.add(req).catch(function () { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); });
-    }));
+    return Promise.all([
+      Promise.all(SHELL.map(function (u) { return addFresh(c, u); })),
+      Promise.all(OPTIONAL.map(function (u) { return addFresh(c, u).catch(function () {}); }))
+    ]);
   }));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; })
-        .map(function (k) { return caches.delete(k); }));
+    caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).then(function (ok) {
+      if (!ok) return;   // new cache is empty: keep the old one, never leave the phone with nothing
+      return caches.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+          .map(function (k) { return caches.delete(k); }));
+      });
     })
   );
   self.clients.claim();
@@ -49,8 +62,25 @@ function offlineFallback(req) {
       '<p style="color:#666">Open once while online to save this page for offline use.</p></div></body>',
       { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
-  if (req.mode === 'navigate') return caches.match('./index.html').then(function (r) { return r || Response.error(); });
+  if (req.mode === 'navigate') {
+    return caches.match('./').then(function (r) { return r || caches.match('./index.html'); })
+      .then(function (r) { return r || Response.error(); });
+  }
   return Response.error();
+}
+
+// Saved copy for this request; for page opens also ignore ?query parts (e.g. ?source=pwa).
+function lookup(req) {
+  return caches.match(req).then(function (r) {
+    if (r || req.mode !== 'navigate') return r;
+    return caches.match(req, { ignoreSearch: true });
+  });
+}
+
+// A saved response flagged "redirected" makes Chrome refuse to open the page (ERR_FAILED).
+function clean(r) {
+  if (!r || !r.redirected) return r;
+  return r.blob().then(function (b) { return new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers }); });
 }
 
 let slowUntil = 0;   // once the network has been seen to hang, stop waiting for it for a while
@@ -69,14 +99,22 @@ self.addEventListener('fetch', function (e) {
     }
   }).catch(function () {}));
 
-  e.respondWith(caches.match(req).then(function (hit) {
-    if (!hit) return net.catch(function () { return offlineFallback(req); });
-    if (Date.now() < slowUntil) return hit;
-    return Promise.race([
-      net.catch(function () { return hit; }),
-      new Promise(function (ok) {
-        setTimeout(function () { slowUntil = Date.now() + 60000; ok(hit); }, WAIT_MS);
-      })
-    ]);
+  e.respondWith(lookup(req).then(function (hit) {
+    var out;
+    if (!hit) {
+      out = net.catch(function () { return offlineFallback(req); });
+    } else if (Date.now() < slowUntil) {
+      out = Promise.resolve(hit);
+    } else {
+      // use the live page only if it really loaded OK; otherwise the saved copy
+      var live = net.then(function (r) { return (r && r.ok) ? r : hit; }, function () { return hit; });
+      out = Promise.race([
+        live,
+        new Promise(function (ok) {
+          setTimeout(function () { slowUntil = Date.now() + 60000; ok(hit); }, WAIT_MS);
+        })
+      ]);
+    }
+    return out.then(clean);
   }));
 });
