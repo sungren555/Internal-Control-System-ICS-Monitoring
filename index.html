@@ -106,14 +106,42 @@ nav button:focus-visible{outline:3px solid var(--c);outline-offset:-3px}
   show(SRC[h] ? h : (SRC[get()] ? get() : 'ics'));
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
-    // While online, quietly save every tab's page so each one still opens later with no internet,
-    // even a tab that was never opened yet.
+    // ---- Offline readiness: keep every page saved on this phone, and SHOW whether it worked ----
+    var FILES = ['index.html', 'ics.html', 'field.html', 'report.html', 'rice.html', 'report-core.js', 'neon.css'];
+    var pill = document.createElement('div');
+    pill.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:50;max-width:92%;padding:7px 14px;border-radius:999px;font:600 13px system-ui,sans-serif;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;text-align:center');
+    document.body.appendChild(pill);
+    var hideT = 0;
+    function say(txt, bg, ms) {
+      pill.textContent = txt; pill.style.background = bg; pill.style.display = 'block';
+      clearTimeout(hideT); if (ms) hideT = setTimeout(function () { pill.style.display = 'none'; }, ms);
+    }
+    function missing() {
+      return Promise.all(FILES.map(function (u) {
+        return caches.match(u).then(function (r) { return r ? null : u; }, function () { return u; });
+      })).then(function (l) { return l.filter(Boolean); });
+    }
+    var tries = 0;
+    function warm() {
+      if (!window.caches) return;
+      missing().then(function (miss) {
+        if (!miss.length) { tries = 0; say('\u2705 \u1796\u17d2\u179a\u17b6\u1794\u17cb offline \u179a\u17bd\u1785\u179a\u17b6\u179b\u17cb', '#2e7d32', 3500); return; }
+        if (!navigator.onLine) { say('\u26a0\ufe0f \u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780: ' + miss.join(', '), '#b45309', 0); return; }
+        say('\u23f3 \u1780\u17c6\u1796\u17bb\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780 offline\u2026 (' + miss.length + ')', '#1d4ed8', 0);
+        Promise.all(miss.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }))
+          .then(function () { return new Promise(function (ok) { setTimeout(ok, 800); }); })
+          .then(missing).then(function (still) {
+            if (!still.length) { tries = 0; say('\u2705 \u1796\u17d2\u179a\u17b6\u1794\u17cb offline \u179a\u17bd\u1785\u179a\u17b6\u179b\u17cb', '#2e7d32', 3500); return; }
+            say('\u26a0\ufe0f \u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780: ' + still.join(', ') + ' \u2014 \u178f\u17d2\u179a\u17bc\u179c\u1780\u17b6\u179a internet \u1794\u1793\u17d2\u1790\u17c2\u1798', '#b45309', 0);
+            if (++tries < 6) setTimeout(warm, 8000);
+          });
+      });
+    }
+    // run once the service worker is in charge, again whenever internet comes back
     window.addEventListener('load', function () {
-      setTimeout(function () {
-        if (!navigator.onLine) return;
-        Object.keys(SRC).forEach(function (k) { fetch(SRC[k]).catch(function () {}); });
-      }, 4000);
+      navigator.serviceWorker.ready.then(function () { setTimeout(warm, 2500); });
     });
+    window.addEventListener('online', function () { tries = 0; setTimeout(warm, 1500); });
   }
 })();
 </script>
