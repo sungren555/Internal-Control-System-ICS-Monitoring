@@ -1,5 +1,5 @@
 // Bump CACHE whenever any file in SHELL changes so phones pick up the new version.
-const CACHE = 'ics-monitor-v66';
+const CACHE = 'ics-monitor-v67';
 const SHELL = [
   './',
   './index.html',
@@ -59,7 +59,8 @@ function offlineFallback(req) {
       '<div style="padding:24px"><div style="font-size:48px">📡</div>' +
       '<p style="font-size:18px;font-weight:700">ទំព័រនេះមិនទាន់ត្រូវបានរក្សាទុកក្នុងឧបករណ៍</p>' +
       '<p>សូមភ្ជាប់ internet ម្តង ហើយបើកកម្មវិធីនេះឡើងវិញ។ បន្ទាប់ពីនោះអាចប្រើ offline បាន។</p>' +
-      '<p style="color:#666">Open once while online to save this page for offline use.</p></div></body>',
+      '<p style="color:#666">Open once while online to save this page for offline use.</p>' +
+      '<button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:10px;border:0;background:#256b30;color:#fff">Retry</button></div></body>',
       { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
   if (req.mode === 'navigate') {
